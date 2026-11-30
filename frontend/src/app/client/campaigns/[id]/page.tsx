@@ -116,7 +116,7 @@ export default function CampaignDetailPage() {
   const handleExportCustomers = () => {
     if (!customers || customers.length === 0) return;
     const sanitizedTitle = (campaign?.name || 'campaign').toLowerCase().replace(/[^a-z0-9]/g, '_');
-    const filename = `${sanitizedTitle}_patrons_${new Date().toISOString().split('T')[0]}`;
+    const filename = `${sanitizedTitle}_customers_${new Date().toISOString().split('T')[0]}`;
     const headers = [
       'Customer Name',
       'Email',
@@ -261,7 +261,7 @@ export default function CampaignDetailPage() {
               {campaign.name}
             </h1>
             <p className="text-xs text-slate-500 max-w-2xl leading-relaxed">
-              {campaign.description || 'Collect digital stamps per verified counter scan. Patrons unlock the reward once target stamps are reached.'}
+              {campaign.description || 'Collect digital stamps per verified counter scan. Customers unlock the reward once target stamps are reached.'}
             </p>
           </div>
 
@@ -311,7 +311,7 @@ export default function CampaignDetailPage() {
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Enrolled Patrons</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Enrolled Customers</span>
             <Users className="w-4 h-4 text-sky-600" />
           </div>
           <div className="text-2xl font-black text-slate-900 font-mono">
@@ -350,7 +350,7 @@ export default function CampaignDetailPage() {
           <div className="text-2xl font-black text-slate-900 font-mono">
             {stats.completionRate}%
           </div>
-          <span className="text-[10px] text-slate-400 font-medium">Patrons converted</span>
+          <span className="text-[10px] text-slate-400 font-medium">Customers converted</span>
         </div>
       </div>
 
@@ -363,7 +363,7 @@ export default function CampaignDetailPage() {
               <span>Accurate Customer Card Layout ({targetStamps} Stamps)</span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Patrons who join this campaign see exactly this {targetStamps}-slot grid in their wallet and on your venue page.
+              Customers who join this campaign see exactly this {targetStamps}-slot grid in their wallet and on your venue page.
             </p>
           </div>
           <span className="text-xs font-mono font-bold bg-white/10 px-3 py-1 rounded-full text-emerald-300 self-start sm:self-auto">
@@ -471,7 +471,7 @@ export default function CampaignDetailPage() {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Search patron by name, email, or phone..."
+                  placeholder="Search customer by name, email, or phone..."
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs focus:bg-white focus:border-emerald-500 focus:outline-none transition"
@@ -479,13 +479,13 @@ export default function CampaignDetailPage() {
               </div>
               <div className="flex items-center gap-2.5">
                 <span className="text-xs text-slate-500 font-medium">
-                  Showing {filteredCustomers.length} enrolled patron(s)
+                  Showing {filteredCustomers.length} enrolled customer(s)
                 </span>
                 <button
                   onClick={handleExportCustomers}
                   disabled={customers.length === 0}
                   className="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-800 font-bold text-xs px-3 py-1.5 rounded-xl border border-emerald-200 transition cursor-pointer"
-                  title="Export patron list to CSV"
+                  title="Export customer list to CSV"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-700" />
                   <span>Download CSV</span>
@@ -498,7 +498,7 @@ export default function CampaignDetailPage() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                      <th className="py-3 px-3">Customer Patron</th>
+                      <th className="py-3 px-3">Customer Name</th>
                       <th className="py-3 px-3">Mobile Number</th>
                       <th className="py-3 px-3">Verified &amp; Issued Stamps</th>
                       <th className="py-3 px-3 text-center">Total Stamps</th>
@@ -599,9 +599,9 @@ export default function CampaignDetailPage() {
             ) : (
               <div className="p-12 text-center space-y-2">
                 <Users className="w-8 h-8 text-slate-300 mx-auto" />
-                <h4 className="text-sm font-bold text-slate-700">No patrons found</h4>
+                <h4 className="text-sm font-bold text-slate-700">No customers found</h4>
                 <p className="text-xs text-slate-400">
-                  {customerSearch ? 'No patrons matching your search term.' : 'Patrons will appear here as soon as they scan your counter QR code.'}
+                  {customerSearch ? 'No customers matching your search term.' : 'Customers will appear here as soon as they scan your counter QR code.'}
                 </p>
               </div>
             )}
@@ -632,7 +632,7 @@ export default function CampaignDetailPage() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                      <th className="py-3 px-3">Patron Name</th>
+                      <th className="py-3 px-3">Customer Name</th>
                       <th className="py-3 px-3">Date & Time</th>
                       <th className="py-3 px-3">Verification</th>
                       <th className="py-3 px-3">Device / Channel</th>
@@ -709,7 +709,7 @@ export default function CampaignDetailPage() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                      <th className="py-3 px-3">Customer Patron</th>
+                      <th className="py-3 px-3">Customer Name</th>
                       <th className="py-3 px-3">Reward Earned</th>
                       <th className="py-3 px-3">Voucher Code</th>
                       <th className="py-3 px-3">Date Granted</th>

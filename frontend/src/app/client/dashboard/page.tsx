@@ -92,13 +92,13 @@ export default function ClientDashboardPage() {
   const estimatedRevenue = (summary.todayVisits || 0) * 450;
 
   const cards = [
-    { title: 'Total Customers', value: summary.totalCustomers, icon: Users, sub: 'Registered patrons', highlight: false },
+    { title: 'Total Customers', value: summary.totalCustomers, icon: Users, sub: 'Registered customers', highlight: false },
     { title: "Today's Visits", value: summary.todayVisits, icon: Footprints, sub: 'Check-ins logged', highlight: true },
     { title: 'Monthly Visits', value: summary.monthlyVisits, icon: Calendar, sub: 'Past 30 days', highlight: false },
     { title: 'Stamps Issued', value: summary.totalStamps, icon: Stamp, sub: 'Active balance', highlight: true },
     { title: 'Points Issued', value: summary.pointsIssued, icon: Coins, sub: 'Calculated score', highlight: false },
     { title: 'Rewards Unlocked', value: summary.rewardsUnlocked, icon: Gift, sub: 'Milestones hit', highlight: true },
-    { title: 'Rewards Redeemed', value: summary.rewardsRedeemed, icon: CheckCircle2, sub: 'Burned vouchers', highlight: false },
+    { title: 'Rewards Redeemed', value: summary.rewardsRedeemed, icon: CheckCircle2, sub: 'Claimed rewards', highlight: false },
     { title: 'Active Campaigns', value: summary.activeCampaigns, icon: Megaphone, sub: 'Live loyalty rules', highlight: false },
   ];
 
@@ -220,9 +220,9 @@ export default function ClientDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Patron Retention</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Repeat Customers</span>
             <div className="text-2xl font-black text-slate-950 mt-1">{summary.retentionRate || 0}%</div>
-            <p className="text-[11px] text-slate-400 mt-0.5">{summary.repeatCustomers || 0} recurring patrons</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">{summary.repeatCustomers || 0} repeat customers</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
             <TrendingUp className="w-5 h-5" />
@@ -231,7 +231,7 @@ export default function ClientDashboardPage() {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Voucher Burn Rate</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Reward Claim Rate</span>
             <div className="text-2xl font-black text-slate-950 mt-1">{redemptionRate}%</div>
             <p className="text-[11px] text-slate-400 mt-0.5">{summary.rewardsRedeemed} of {summary.rewardsUnlocked} claimed</p>
           </div>
@@ -242,9 +242,9 @@ export default function ClientDashboardPage() {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tracked Loyalty Volume</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Estimated Sales</span>
             <div className="text-2xl font-black text-slate-950 mt-1">₹{estimatedRevenue.toLocaleString()}</div>
-            <p className="text-[11px] text-slate-400 mt-0.5">~{summary.avgVisitsPerMember || '0.0'} visits / member</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">~{summary.avgVisitsPerMember || '0.0'} visits / customer</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
             <Award className="w-5 h-5" />
@@ -252,18 +252,18 @@ export default function ClientDashboardPage() {
         </div>
       </div>
 
-      {/* Charts Grid: Visits Over Time + Peak Venue Hours */}
+      {/* Charts Grid: Visits Over Time + Busiest Shop Hours */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Visits Trajectory Chart (2 cols) */}
         <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-950">Verified Visits &amp; Stamp Trajectory</h2>
+              <h2 className="text-base font-bold text-slate-950">Customer Visits (Last 7 Days)</h2>
               <p className="text-xs text-slate-500">Last 7 days customer check-in traffic</p>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-amber-700 font-bold bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
               <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
-              <span>Real-Time Ingestion</span>
+              <span>Live Updates</span>
             </div>
           </div>
 
@@ -308,14 +308,14 @@ export default function ClientDashboardPage() {
           </div>
         </div>
 
-        {/* Peak Venue Hours BarChart (1 col) */}
+        {/* Busiest Shop Hours BarChart (1 col) */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div>
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600 uppercase tracking-wider">
-              <Flame className="w-3.5 h-3.5" /> Traffic Heatmap
+              <Flame className="w-3.5 h-3.5" /> Busy Hours
             </div>
-            <h2 className="text-base font-bold text-slate-950 mt-1">Peak Venue Hours</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Prime attendance distribution</p>
+            <h2 className="text-base font-bold text-slate-950 mt-1">Busiest Shop Hours</h2>
+            <p className="text-xs text-slate-500 mt-0.5">When most customers visit</p>
           </div>
 
           <div className="h-64 w-full pt-2">
@@ -357,17 +357,17 @@ export default function ClientDashboardPage() {
         </div>
       </div>
 
-      {/* Campaign Conversion Intelligence (from Analytics) */}
+      {/* Campaign Performance (from Analytics) */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
         <div className="p-5 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h2 className="font-bold text-slate-950 text-base">Campaign Conversion Intelligence</h2>
+            <h2 className="font-bold text-slate-950 text-base">Campaign Performance</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Performance breakdown across individual digital stamp cards
+              How each loyalty campaign is performing
             </p>
           </div>
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-            {campaigns.length} Active Loyalty Engine{campaigns.length === 1 ? '' : 's'}
+            {campaigns.length} Active Campaign{campaigns.length === 1 ? '' : 's'}
           </span>
         </div>
 
@@ -380,7 +380,7 @@ export default function ClientDashboardPage() {
                 <th className="px-6 py-3.5 text-center">Visits Logged</th>
                 <th className="px-6 py-3.5 text-center">Rewards Unlocked</th>
                 <th className="px-6 py-3.5 text-center">Counter Redeemed</th>
-                <th className="px-6 py-3.5">Conversion Funnel</th>
+                <th className="px-6 py-3.5">Completion Rate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -448,7 +448,7 @@ export default function ClientDashboardPage() {
         </div>
       </div>
 
-      {/* Bottom Grid: Recent Activity + Top Loyal Patrons */}
+      {/* Bottom Grid: Recent Activity + Top Loyal Customers */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Activity Feed (1 col) */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
@@ -505,12 +505,12 @@ export default function ClientDashboardPage() {
           </div>
         </div>
 
-        {/* Top Loyal Patrons Table (2 cols) */}
+        {/* Top Loyal Customers Table (2 cols) */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
           <div>
             <div className="p-5 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-slate-950">Top Loyal Patrons</h2>
+                <h2 className="text-base font-bold text-slate-950">Top Loyal Customers</h2>
                 <p className="text-xs text-slate-500">Most frequent visitors at your business</p>
               </div>
               <Link

@@ -108,7 +108,7 @@ export default function ClientAnalyticsPage() {
             <div>
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Analytics & Intelligence</h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                Real-time patron retention, visit frequency curves, and reward conversion ROI.
+                Real-time customer retention, visit frequency curves, and reward conversion ROI.
               </p>
             </div>
           </div>
@@ -159,7 +159,7 @@ export default function ClientAnalyticsPage() {
         {/* Retention Rate */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
           <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-            <span>Patron Retention</span>
+            <span>Repeat Customers</span>
             <span className="p-1 rounded-lg bg-emerald-50 text-emerald-600">
               <TrendingUp className="w-3.5 h-3.5" />
             </span>
@@ -171,7 +171,7 @@ export default function ClientAnalyticsPage() {
             <ArrowUpRight className="w-3 h-3" /> Industry benchmark 65%
           </div>
           <p className="text-[10px] text-slate-400 mt-0.5">
-            {summary.repeatCustomers} recurring patrons within active cycle
+            {summary.repeatCustomers} recurring customers within active cycle
           </p>
         </div>
 
@@ -239,7 +239,7 @@ export default function ClientAnalyticsPage() {
         <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Patron Footfall & Stamp Trajectory</h2>
+              <h2 className="text-base font-bold text-slate-900">Customer Footfall & Stamp Trajectory</h2>
               <p className="text-xs text-slate-400 mt-0.5">Daily verified scans and issued stamps</p>
             </div>
             <div className="flex items-center gap-3 text-xs">

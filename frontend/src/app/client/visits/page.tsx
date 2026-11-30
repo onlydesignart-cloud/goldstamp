@@ -237,7 +237,7 @@ export default function ClientVisitsPage() {
             <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
               {searchTerm
                 ? `No visits matched "${searchTerm}". Try clearing your search.`
-                : 'No customer visits recorded yet. Visits will appear here live as patrons check in at your counter.'}
+                : 'No customer visits recorded yet. Visits will appear here live as customers check in at your counter.'}
             </p>
             <div className="mt-4">
               <Link
@@ -261,7 +261,7 @@ export default function ClientVisitsPage() {
             <h4 className="text-xs font-bold text-slate-900">How Counter Visits Work:</h4>
             <p className="text-[11px] text-slate-600 mt-0.5">
               1. Display your <Link href="/client/qr" className="underline font-semibold text-emerald-700">Counter QR Kiosk</Link> on a tablet or counter standee.<br />
-              2. Patrons point their phone camera at the dynamic QR code to check in.<br />
+              2. Customers point their phone camera at the dynamic QR code to check in.<br />
               3. Stamp increments and verified visits are logged here in real-time.
             </p>
           </div>

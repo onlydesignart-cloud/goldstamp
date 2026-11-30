@@ -290,7 +290,7 @@ export default function ClientSettingsPage() {
 
               {/* Max Stamps Allowed Per Day */}
               <div className="pt-6 space-y-2">
-                <label className="font-bold text-slate-900 block">Maximum Stamps Per Patron Per Day</label>
+                <label className="font-bold text-slate-900 block">Maximum Stamps Per Customer Per Day</label>
                 <p className="text-slate-500 text-[11px]">
                   Enforces fair play across multiple sessions on the same date.
                 </p>
@@ -414,7 +414,7 @@ export default function ClientSettingsPage() {
         {activeTab === 'notifications' && (
           <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Patron Alerts & Automated Marketing</h2>
+              <h2 className="text-base font-bold text-slate-900">Customer Alerts & Automated Marketing</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Keep players coming back through automated WhatsApp notifications and loyalty rewards.
               </p>

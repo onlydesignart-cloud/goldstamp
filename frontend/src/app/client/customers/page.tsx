@@ -118,7 +118,7 @@ export default function ClientCustomersPage() {
             <div>
               <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Customer Directory</h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                Manage registered patrons, track their active campaigns, and monitor stamp progression.
+                Manage registered customers, track their active campaigns, and monitor stamp progression.
               </p>
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function ClientCustomersPage() {
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-            All Patrons
+            All Customers
           </button>
           <button
             onClick={() => setFilter('recent')}
