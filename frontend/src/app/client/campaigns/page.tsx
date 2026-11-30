@@ -25,7 +25,7 @@ export default function ClientLoyaltyRewardPage() {
 
   const [campaignId, setCampaignId] = useState<string | undefined>(undefined);
   const [targetStamps, setTargetStamps] = useState<number>(5);
-  const [rewardType, setRewardType] = useState<'FREE_PRODUCT' | 'DISCOUNT'>('FREE_PRODUCT');
+  const [rewardTypeInput, setRewardTypeInput] = useState<string>('Free Item');
   const [rewardTitle, setRewardTitle] = useState<string>('');
   const [bannerImage, setBannerImage] = useState<string>('');
 
@@ -57,10 +57,10 @@ export default function ClientLoyaltyRewardPage() {
 
           setCampaignId(primary.id);
           setTargetStamps(Number(rule?.conditionValue || primary.targetStamps || 5));
-          setRewardType(
+          setRewardTypeInput(
             (rule?.rewardType === 'DISCOUNT' || reward?.type === 'DISCOUNT')
-              ? 'DISCOUNT'
-              : 'FREE_PRODUCT'
+              ? 'Discount'
+              : 'Free Item'
           );
           setRewardTitle(primary.rewardTitle || reward?.title || rule?.rewardValue || '');
           setBannerImage(primary.bannerImage || '');
@@ -90,12 +90,17 @@ export default function ClientLoyaltyRewardPage() {
       return;
     }
 
+    const derivedRewardType =
+      rewardTypeInput.toLowerCase().includes('discount') || rewardTypeInput.includes('%')
+        ? 'DISCOUNT'
+        : 'FREE_PRODUCT';
+
     setSaving(true);
     try {
       const res = await (api as any).saveBusinessRewardSetup(targetBizId, {
         campaignId,
         targetStamps,
-        rewardType,
+        rewardType: derivedRewardType,
         rewardTitle: rewardTitle.trim(),
         bannerImage: bannerImage || undefined,
       });
@@ -204,52 +209,18 @@ export default function ClientLoyaltyRewardPage() {
             </div>
           </div>
 
-          {/* 2. Reward Type (Free Item vs Discount) */}
-          <div className="space-y-2">
+          {/* 2. Reward Type Input Box */}
+          <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-900 block">
               Reward Type
             </label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setRewardType('FREE_PRODUCT')}
-                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${
-                  rewardType === 'FREE_PRODUCT'
-                    ? 'bg-amber-50 border-amber-400 text-slate-950 shadow-2xs'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                  rewardType === 'FREE_PRODUCT' ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-500'
-                }`}>
-                  <Gift className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold">Free Item</div>
-                  <div className="text-[10px] text-slate-500">e.g. Free Coffee</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setRewardType('DISCOUNT')}
-                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${
-                  rewardType === 'DISCOUNT'
-                    ? 'bg-amber-50 border-amber-400 text-slate-950 shadow-2xs'
-                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                  rewardType === 'DISCOUNT' ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-500'
-                }`}>
-                  <Percent className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold">Discount</div>
-                  <div className="text-[10px] text-slate-500">e.g. 20% Off Bill</div>
-                </div>
-              </button>
-            </div>
+            <input
+              type="text"
+              value={rewardTypeInput}
+              onChange={(e) => setRewardTypeInput(e.target.value)}
+              placeholder="e.g. Free Item, Discount, Cashback, Buy 1 Get 1"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs font-semibold text-slate-900 transition"
+            />
           </div>
 
           {/* 3. Reward Description Input */}
@@ -262,7 +233,7 @@ export default function ClientLoyaltyRewardPage() {
               required
               value={rewardTitle}
               onChange={(e) => setRewardTitle(e.target.value)}
-              placeholder={rewardType === 'DISCOUNT' ? 'e.g. 20% Off on Total Bill' : 'e.g. 1 Free Latte or Cold Coffee'}
+              placeholder="e.g. 1 Free Latte or 20% Off Total Bill"
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs font-semibold text-slate-900 transition"
             />
           </div>
@@ -324,7 +295,7 @@ export default function ClientLoyaltyRewardPage() {
 
               <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70">
                 <div className="text-[10px] font-bold uppercase text-amber-700">
-                  {rewardType === 'DISCOUNT' ? 'Discount Reward' : 'Free Item Reward'}
+                  {rewardTypeInput || 'Loyalty Reward'}
                 </div>
                 <div className="text-sm font-bold text-slate-900 mt-0.5">
                   {rewardTitle || 'Enter reward above...'}
