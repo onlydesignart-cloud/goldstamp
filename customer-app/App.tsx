@@ -85,7 +85,10 @@ export default function App() {
             <ProfileScreen
               user={user}
               onProfileUpdate={(updated) => setUser(updated)}
-              onSignOut={() => setUser(null)}
+              onSignOut={() => {
+                CustomerApi.logout();
+                setUser(null);
+              }}
             />
           )}
         </View>

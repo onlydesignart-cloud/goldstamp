@@ -265,6 +265,12 @@ export const CustomerApi = {
 
   getCurrentCustomer: () => currentCustomer,
 
+  logout: () => {
+    activeCards = [];
+    activeVouchers = [];
+    inMemoryJoinedCampaignIds = [];
+  },
+
   // Check if a specific campaign has been joined by this customer
   isCampaignJoined: (campaignId: string): boolean => {
     return loadJoinedCampaignIds().includes(campaignId);
@@ -275,36 +281,28 @@ export const CustomerApi = {
     return loadJoinedCampaignIds();
   },
 
-  // Get all customer loyalty cards (strictly for joined campaigns)
+  // Get all customer loyalty cards (ALWAYS synced from live Supabase DB)
   getCards: async (): Promise<LoyaltyCard[]> => {
-    const joinedIds = loadJoinedCampaignIds();
-    if (joinedIds.length === 0) {
-      activeCards = [];
-      return [];
-    }
-
     try {
-      // 1. Fetch businesses with their campaigns from Supabase
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/Business?select=*,industry:Industry(*),campaigns:Campaign(*,rules:CampaignRule(*),rewards:Reward(*))&status=eq.ACTIVE`,
-        {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-          },
-        }
-      );
-
-      // 2. Fetch CustomerBusiness stats to get accurate stamp & visit counts
-      const cbRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/CustomerBusiness?userId=eq.${currentCustomer.id}&select=*`,
-        {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-          },
-        }
-      );
+      // 1. Fetch businesses, CustomerBusiness, StampTransaction, and Visit in parallel from Supabase
+      const [res, cbRes, stRes, visRes] = await Promise.all([
+        fetch(
+          `${SUPABASE_URL}/rest/v1/Business?select=*,industry:Industry(*),campaigns:Campaign(*,rules:CampaignRule(*),rewards:Reward(*))&status=eq.ACTIVE`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        ),
+        fetch(
+          `${SUPABASE_URL}/rest/v1/CustomerBusiness?userId=eq.${encodeURIComponent(currentCustomer.id)}&select=*`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        ),
+        fetch(
+          `${SUPABASE_URL}/rest/v1/StampTransaction?userId=eq.${encodeURIComponent(currentCustomer.id)}&select=*`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        ),
+        fetch(
+          `${SUPABASE_URL}/rest/v1/Visit?userId=eq.${encodeURIComponent(currentCustomer.id)}&select=*`,
+          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
+        ),
+      ]);
 
       const cbMap: Record<string, any> = {};
       if (cbRes.ok) {
@@ -316,9 +314,52 @@ export const CustomerApi = {
         }
       }
 
+      const stampRows: any[] = stRes.ok ? await stRes.json() : [];
+      const visitRows: any[] = visRes.ok ? await visRes.json() : [];
+
+      // Reconstruct joined campaign IDs from local state + Supabase CustomerBusiness + StampTransaction + Visit
+      const joinedSet = new Set<string>(loadJoinedCampaignIds());
+
+      Object.values(cbMap).forEach((cb: any) => {
+        if (typeof cb.status === 'string' && cb.status.includes('|')) {
+          const parts = cb.status.split('|')[1] || '';
+          parts.split(',').filter(Boolean).forEach((cid: string) => joinedSet.add(cid.trim()));
+        }
+      });
+
+      if (Array.isArray(stampRows)) {
+        stampRows.forEach((s: any) => {
+          if (s.campaignId) joinedSet.add(s.campaignId);
+        });
+      }
+
+      if (Array.isArray(visitRows)) {
+        visitRows.forEach((v: any) => {
+          if (v.campaignId) joinedSet.add(v.campaignId);
+        });
+      }
+
       if (res.ok) {
         const rawBusinesses = await res.json();
         if (Array.isArray(rawBusinesses)) {
+          // If a business is in CustomerBusiness (e.g. legacy 'ACTIVE' without |list) and none of its campaigns are in joinedSet yet, add its primary campaign
+          for (const b of rawBusinesses) {
+            const cb = cbMap[b.id];
+            if (cb && Array.isArray(b.campaigns) && b.campaigns.length > 0) {
+              const hasAnyJoinedForBiz = b.campaigns.some((c: any) => joinedSet.has(c.id));
+              if (!hasAnyJoinedForBiz) {
+                joinedSet.add(b.campaigns[0].id);
+              }
+            }
+          }
+
+          saveJoinedCampaignIds(Array.from(joinedSet));
+
+          if (joinedSet.size === 0) {
+            activeCards = [];
+            return [];
+          }
+
           const cards: LoyaltyCard[] = [];
 
           for (const b of rawBusinesses) {
@@ -328,12 +369,23 @@ export const CustomerApi = {
             const lastVisitAt = cb?.lastVisitAt;
 
             for (const c of b.campaigns || []) {
-              if (joinedIds.includes(c.id)) {
+              if (joinedSet.has(c.id)) {
                 const rule = c.rules?.[0];
                 const reward = c.rewards?.[0];
                 const targetStamps = Number(rule?.conditionValue) || 5;
                 const rewardTitle = rule?.rewardValue || reward?.title || 'Milestone Reward';
-                const currentCycleStamps = bizTotalStamps % targetStamps;
+
+                // Prefer per-campaign stamp count from StampTransaction; fallback to CustomerBusiness.totalStamps
+                const campStampCount = Array.isArray(stampRows)
+                  ? stampRows.filter((s: any) => s.campaignId === c.id).reduce((sum: number, s: any) => sum + (Number(s.stamps) || 1), 0)
+                  : 0;
+                const effectiveStamps = campStampCount > 0 ? campStampCount : bizTotalStamps;
+                const currentCycleStamps = effectiveStamps % targetStamps;
+
+                const campVisitCount = Array.isArray(visitRows)
+                  ? visitRows.filter((v: any) => v.campaignId === c.id).length
+                  : 0;
+                const effectiveVisits = campVisitCount > 0 ? campVisitCount : bizTotalVisits;
 
                 cards.push({
                   id: `card_${c.id}`,
@@ -348,7 +400,7 @@ export const CustomerApi = {
                   rewardTitle,
                   currentStamps: currentCycleStamps,
                   targetStamps,
-                  totalVisits: bizTotalVisits,
+                  totalVisits: effectiveVisits,
                   lastVisitAt,
                 });
               }
@@ -646,37 +698,66 @@ export const CustomerApi = {
       let prevStamps = 0;
       let prevVisits = 0;
       let cbId = `cb_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      let existingStatus = 'ACTIVE';
+      let cbExists = false;
 
       if (cbRes.ok) {
         const cbRows = await cbRes.json();
         if (Array.isArray(cbRows) && cbRows.length > 0) {
+          cbExists = true;
           prevStamps = Number(cbRows[0].totalStamps) || 0;
           prevVisits = Number(cbRows[0].totalVisits) || 0;
           cbId = cbRows[0].id;
+          existingStatus = cbRows[0].status || 'ACTIVE';
         }
       }
+
+      // Preserve joined campaign IDs in CustomerBusiness.status
+      const statusIds = new Set<string>(
+        existingStatus.includes('|') ? (existingStatus.split('|')[1] || '').split(',').filter(Boolean) : []
+      );
+      if (targetCampId) statusIds.add(targetCampId);
+      const nextStatus = statusIds.size > 0 ? `ACTIVE|${Array.from(statusIds).join(',')}` : 'ACTIVE';
 
       const updatedStamps = prevStamps + 1;
       const updatedVisits = prevVisits + 1;
 
-      await fetch(`${SUPABASE_URL}/rest/v1/CustomerBusiness`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates',
-        },
-        body: JSON.stringify({
-          id: cbId,
-          userId: currentCustomer.id,
-          businessId: targetBizId,
-          status: 'ACTIVE',
-          totalVisits: updatedVisits,
-          totalStamps: updatedStamps,
-          lastVisitAt: now,
-        }),
-      });
+      if (cbExists) {
+        await fetch(`${SUPABASE_URL}/rest/v1/CustomerBusiness?id=eq.${encodeURIComponent(cbId)}`, {
+          method: 'PATCH',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            status: nextStatus,
+            totalVisits: updatedVisits,
+            totalStamps: updatedStamps,
+            lastVisitAt: now,
+          }),
+        });
+      } else {
+        await fetch(`${SUPABASE_URL}/rest/v1/CustomerBusiness`, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates',
+          },
+          body: JSON.stringify({
+            id: cbId,
+            userId: currentCustomer.id,
+            businessId: targetBizId,
+            status: nextStatus,
+            totalVisits: updatedVisits,
+            totalStamps: updatedStamps,
+            lastVisitAt: now,
+            joinedAt: now,
+          }),
+        });
+      }
 
       // 8. Update in-memory wallet cards & vouchers
       let card = activeCards.find((c) => c.campaignId === targetCampId) || activeCards.find((c) => c.businessId === targetBizId);
@@ -770,26 +851,57 @@ export const CustomerApi = {
         }),
       });
 
-      // 3. Ensure CustomerBusiness exists in Supabase
-      const cbId = `cb_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      await fetch(`${SUPABASE_URL}/rest/v1/CustomerBusiness`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          Prefer: 'resolution=merge-duplicates',
-        },
-        body: JSON.stringify({
-          id: cbId,
-          userId: currentCustomer.id,
-          businessId,
-          status: 'ACTIVE',
-          totalVisits: 0,
-          totalStamps: 0,
-          joinedAt: new Date().toISOString(),
-        }),
-      });
+      // 3. Upsert CustomerBusiness in Supabase & persist joined campaignId in status
+      const existingCbRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/CustomerBusiness?userId=eq.${encodeURIComponent(currentCustomer.id)}&businessId=eq.${encodeURIComponent(businessId)}&limit=1`,
+        {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+        }
+      );
+
+      const existingCbRows = existingCbRes.ok ? await existingCbRes.json() : [];
+      if (Array.isArray(existingCbRows) && existingCbRows.length > 0) {
+        const row = existingCbRows[0];
+        const prevStatus = typeof row.status === 'string' ? row.status : 'ACTIVE';
+        const statusIds = new Set<string>(
+          prevStatus.includes('|') ? (prevStatus.split('|')[1] || '').split(',').filter(Boolean) : []
+        );
+        statusIds.add(campaignId);
+        const nextStatus = `ACTIVE|${Array.from(statusIds).join(',')}`;
+
+        await fetch(`${SUPABASE_URL}/rest/v1/CustomerBusiness?id=eq.${encodeURIComponent(row.id)}`, {
+          method: 'PATCH',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ status: nextStatus }),
+        });
+      } else {
+        const cbId = `cb_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+        await fetch(`${SUPABASE_URL}/rest/v1/CustomerBusiness`, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates',
+          },
+          body: JSON.stringify({
+            id: cbId,
+            userId: currentCustomer.id,
+            businessId,
+            status: `ACTIVE|${campaignId}`,
+            totalVisits: 0,
+            totalStamps: 0,
+            joinedAt: new Date().toISOString(),
+          }),
+        });
+      }
     } catch (err) {
       console.warn('Supabase joinCampaign error:', err);
     }
