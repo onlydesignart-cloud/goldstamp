@@ -63,14 +63,6 @@ export const ClientNavbar: React.FC = () => {
               <span>Counter Kiosk</span>
             </Link>
 
-            <Link
-              href="/client/campaigns/create"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-200 transition"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-amber-600" />
-              <span>New Campaign</span>
-            </Link>
-
             {/* Signout Button */}
             <div className="flex items-center pl-2.5 sm:pl-3 border-l border-slate-200">
               <button

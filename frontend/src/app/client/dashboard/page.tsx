@@ -155,14 +155,6 @@ export default function ClientDashboardPage() {
             <QrCode className="w-3.5 h-3.5" />
             <span>Counter Kiosk</span>
           </Link>
-
-          <Link
-            href="/client/campaigns/create"
-            className="bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs px-3.5 py-2 rounded-xl border border-amber-200 flex items-center gap-1.5 transition active:scale-[0.99] whitespace-nowrap shrink-0"
-          >
-            <Megaphone className="w-3.5 h-3.5 text-amber-600" />
-            <span>New Campaign</span>
-          </Link>
         </div>
       </div>
 

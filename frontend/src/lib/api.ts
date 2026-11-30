@@ -1556,6 +1556,93 @@ export const api = {
     }, 'Campaign banner updated successfully');
   },
 
+  saveBusinessRewardSetup: async (
+    businessId: string,
+    data: {
+      campaignId?: string;
+      targetStamps: number;
+      rewardType: 'FREE_PRODUCT' | 'DISCOUNT';
+      rewardTitle: string;
+      bannerImage?: string;
+    }
+  ): Promise<ApiResponse<any>> => {
+    return asyncWrap(async () => {
+      const targetNum = Math.max(2, Math.min(50, Number(data.targetStamps) || 5));
+      const cleanReward = (data.rewardTitle || '').trim() || 'Free Loyalty Reward';
+      const programName = `${targetNum} Visits Loyalty Card`;
+      const desc = `Collect 1 stamp per visit. Complete ${targetNum} visits to unlock: ${cleanReward}`;
+
+      if (typeof window !== 'undefined') {
+        try {
+          const supabase = createClient();
+
+          // Check if business already has an active campaign
+          let campId = data.campaignId;
+          if (!campId) {
+            const { data: existing } = await supabase
+              .from('Campaign')
+              .select('id')
+              .eq('businessId', businessId)
+              .order('createdAt', { ascending: true })
+              .limit(1);
+            if (existing && existing.length > 0) campId = existing[0].id;
+          }
+
+          if (campId) {
+            await supabase
+              .from('Campaign')
+              .update({
+                name: programName,
+                description: desc,
+                bannerImage: data.bannerImage || null,
+                status: 'ACTIVE',
+                updatedAt: new Date().toISOString(),
+              })
+              .eq('id', campId);
+
+            await supabase
+              .from('CampaignRule')
+              .update({
+                conditionValue: targetNum,
+                rewardType: data.rewardType,
+                rewardValue: cleanReward,
+              })
+              .eq('campaignId', campId);
+
+            await supabase
+              .from('Reward')
+              .update({
+                title: cleanReward,
+                type: data.rewardType,
+                value: cleanReward,
+                updatedAt: new Date().toISOString(),
+              })
+              .eq('campaignId', campId);
+
+            return { id: campId, targetStamps: targetNum, rewardTitle: cleanReward, rewardType: data.rewardType, bannerImage: data.bannerImage };
+          }
+        } catch (err) {
+          console.warn('Supabase saveBusinessRewardSetup note:', err);
+        }
+      }
+
+      // If no campaign existed yet, create one seamlessly
+      const created = await api.createCampaign(businessId, {
+        name: programName,
+        description: desc,
+        bannerImage: data.bannerImage,
+        type: 'STAMP',
+        conditionType: 'STAMP_COUNT',
+        conditionValue: targetNum,
+        rewardTitle: cleanReward,
+        rewardType: data.rewardType,
+        rewardValue: cleanReward,
+        isRecurring: true,
+      });
+      return created.data;
+    }, 'Loyalty reward setup saved!');
+  },
+
   updateCampaignStatus: async (id: string, status: string): Promise<ApiResponse<any>> => {
     if (typeof window !== 'undefined') {
       try {

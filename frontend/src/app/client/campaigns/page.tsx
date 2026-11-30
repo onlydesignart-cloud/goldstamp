@@ -6,275 +6,349 @@ import { useAuth } from '../../../lib/auth-context';
 import { api } from '../../../lib/api';
 import { ImageUploader } from '../../../components/ImageUploader';
 import {
-  Megaphone,
-  Plus,
   Gift,
+  Percent,
+  Stamp,
   CheckCircle2,
-  Clock,
-  Eye,
   BarChart3,
-  Users,
   ArrowRight,
-  Image as ImageIcon,
-  Edit3,
-  X,
   Sparkles,
+  QrCode,
 } from 'lucide-react';
 
-export default function ClientCampaignsPage() {
+export default function ClientLoyaltyRewardPage() {
   const { business } = useAuth();
-  const [campaigns, setCampaigns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingCamp, setEditingCamp] = useState<any | null>(null);
-  const [newBannerUrl, setNewBannerUrl] = useState('');
-  const [savingBanner, setSavingBanner] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedBanner, setSavedBanner] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  async function loadCampaigns() {
+  const [campaignId, setCampaignId] = useState<string | undefined>(undefined);
+  const [targetStamps, setTargetStamps] = useState<number>(5);
+  const [rewardType, setRewardType] = useState<'FREE_PRODUCT' | 'DISCOUNT'>('FREE_PRODUCT');
+  const [rewardTitle, setRewardTitle] = useState<string>('');
+  const [bannerImage, setBannerImage] = useState<string>('');
+
+  const resolveBizId = () => {
     let targetBizId = business?.id;
     if (!targetBizId && typeof window !== 'undefined') {
       try {
         const storedBiz = localStorage.getItem('goldstamp_merchant_business');
         if (storedBiz) targetBizId = JSON.parse(storedBiz).id;
-      } catch { }
+      } catch {}
     }
-    if (!targetBizId) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await api.getCampaigns(targetBizId);
-      if (res.success && res.data) {
-        setCampaigns(res.data);
-      }
-    } catch (err) {
-      console.error('Failed to load campaigns:', err);
-    } finally {
-      setLoading(false);
-    }
-  }
+    return targetBizId || '';
+  };
 
   useEffect(() => {
-    loadCampaigns();
+    async function load() {
+      const targetBizId = resolveBizId();
+      if (!targetBizId) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      try {
+        const res = await api.getCampaigns(targetBizId);
+        if (res.success && res.data && res.data.length > 0) {
+          const primary = res.data[0];
+          const rule = primary.rules?.[0];
+          const reward = primary.rewards?.[0];
+
+          setCampaignId(primary.id);
+          setTargetStamps(Number(rule?.conditionValue || primary.targetStamps || 5));
+          setRewardType(
+            (rule?.rewardType === 'DISCOUNT' || reward?.type === 'DISCOUNT')
+              ? 'DISCOUNT'
+              : 'FREE_PRODUCT'
+          );
+          setRewardTitle(primary.rewardTitle || reward?.title || rule?.rewardValue || '');
+          setBannerImage(primary.bannerImage || '');
+        }
+      } catch (err) {
+        console.error('Failed to load reward setup:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
   }, [business]);
 
-  const handleSaveBanner = async () => {
-    if (!editingCamp) return;
-    setSavingBanner(true);
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSavedBanner(false);
+
+    const targetBizId = resolveBizId();
+    if (!targetBizId) {
+      setError('Business session not found. Please sign in again.');
+      return;
+    }
+
+    if (!rewardTitle.trim() || rewardTitle.trim().length < 2) {
+      setError('Please enter what the customer gets (e.g. 1 Free Latte or 20% Off Bill).');
+      return;
+    }
+
+    setSaving(true);
     try {
-      const res = await (api as any).updateCampaignBanner(editingCamp.id, newBannerUrl);
+      const res = await (api as any).saveBusinessRewardSetup(targetBizId, {
+        campaignId,
+        targetStamps,
+        rewardType,
+        rewardTitle: rewardTitle.trim(),
+        bannerImage: bannerImage || undefined,
+      });
+
       if (res.success) {
-        setCampaigns((prev) =>
-          prev.map((c) => (c.id === editingCamp.id ? { ...c, bannerImage: newBannerUrl } : c))
-        );
-        setEditingCamp(null);
-        setNewBannerUrl('');
+        if (res.data?.id) setCampaignId(res.data.id);
+        setSavedBanner(true);
+        setTimeout(() => setSavedBanner(false), 3500);
+      } else {
+        setError(res.error?.message || 'Failed to save reward setup.');
       }
-    } catch (err) {
-      console.error('Failed to update banner:', err);
+    } catch (err: any) {
+      setError(err.message || 'Error saving reward setup.');
     } finally {
-      setSavingBanner(false);
+      setSaving(false);
     }
   };
 
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-4 py-4 animate-pulse">
+        <div className="h-10 w-64 bg-slate-200 rounded-xl" />
+        <div className="h-96 bg-slate-200 rounded-3xl" />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-4xl mx-auto space-y-6 py-2">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Loyalty Campaigns</h1>
+          <h1 className="text-2xl font-bold text-slate-950 tracking-tight">
+            Direct Visit Reward Setup
+          </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Configure stamps, visit milestones, and automated reward rules
+            Customers earn 1 stamp on every visit. Set how many visits unlock a free item or discount.
           </p>
         </div>
 
-        <Link
-          href="/client/campaigns/create"
-          className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Launch New Campaign</span>
-        </Link>
+        <div className="flex items-center gap-2.5 shrink-0">
+          {campaignId && (
+            <Link
+              href={`/client/campaigns/${campaignId}`}
+              className="bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs px-3.5 py-2 rounded-xl border border-amber-200 flex items-center gap-1.5 transition"
+            >
+              <BarChart3 className="w-3.5 h-3.5 text-amber-600" />
+              <span>View Customers &amp; Scans</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+          <Link
+            href="/client/qr"
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition"
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            <span>Counter Kiosk</span>
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {loading ? (
-          Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="h-48 rounded-2xl bg-slate-200 animate-pulse"></div>
-          ))
-        ) : campaigns.length > 0 ? (
-          campaigns.map((camp) => {
-            const rule = camp.rules?.[0];
-            const reward = camp.rewards?.[0];
+      {/* Main Setup Form + Live Card Preview */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form onSubmit={handleSave} className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+          {savedBanner && (
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Reward setup saved! Customers will see this updated reward immediately.</span>
+            </div>
+          )}
 
-            return (
-              <div
-                key={camp.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
+          {error && (
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+              {error}
+            </div>
+          )}
+
+          {/* 1. Visits Required */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-slate-900 block">
+              How many visits for the reward?
+            </label>
+            <div className="flex items-center gap-2 flex-wrap">
+              {[3, 5, 8, 10, 12].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => setTargetStamps(num)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
+                    targetStamps === num
+                      ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50'
+                  }`}
+                >
+                  {num} Visits
+                </button>
+              ))}
+              <input
+                type="number"
+                min={2}
+                max={50}
+                value={targetStamps}
+                onChange={(e) => setTargetStamps(Math.max(2, Math.min(50, parseInt(e.target.value, 10) || 2)))}
+                className="w-20 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold font-mono text-center focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          {/* 2. Reward Type (Free Item vs Discount) */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-slate-900 block">
+              Reward Type
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setRewardType('FREE_PRODUCT')}
+                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${
+                  rewardType === 'FREE_PRODUCT'
+                    ? 'bg-amber-50 border-amber-400 text-slate-950 shadow-2xs'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
               >
-                {/* Banner Header with Edit Ability */}
-                {camp.bannerImage ? (
-                  <div className="h-40 w-full overflow-hidden bg-slate-100 relative group">
-                    <img
-                      src={camp.bannerImage}
-                      alt={camp.name}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingCamp(camp);
-                          setNewBannerUrl(camp.bannerImage || '');
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-white/95 text-slate-900 font-bold text-xs shadow-md hover:bg-white flex items-center gap-1.5 transition"
-                      >
-                        <Edit3 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Change Cover Banner</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingCamp(camp);
-                      setNewBannerUrl('');
-                    }}
-                    className="h-28 w-full bg-slate-50 hover:bg-emerald-50/40 border-b border-dashed border-slate-200 transition flex flex-col items-center justify-center gap-1 cursor-pointer group"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-xs group-hover:border-emerald-400">
-                      <ImageIcon className="w-4 h-4 text-emerald-600" />
-                    </div>
-                    <span className="text-xs font-bold text-slate-700 group-hover:text-emerald-700">
-                      + Add Campaign Cover Banner
-                    </span>
-                    <span className="text-[10px] text-amber-600">
-                      Upload or paste Cloudinary image URL
-                    </span>
-                  </button>
-                )}
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                  rewardType === 'FREE_PRODUCT' ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-500'
+                }`}>
+                  <Gift className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold">Free Item</div>
+                  <div className="text-[10px] text-slate-500">e.g. Free Coffee</div>
+                </div>
+              </button>
 
-                <div className="p-6 flex-1 flex flex-col justify-between">
+              <button
+                type="button"
+                onClick={() => setRewardType('DISCOUNT')}
+                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${
+                  rewardType === 'DISCOUNT'
+                    ? 'bg-amber-50 border-amber-400 text-slate-950 shadow-2xs'
+                    : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                  rewardType === 'DISCOUNT' ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-500'
+                }`}>
+                  <Percent className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold">Discount</div>
+                  <div className="text-[10px] text-slate-500">e.g. 20% Off Bill</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* 3. Reward Description Input */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-900 block">
+              What will the customer get?
+            </label>
+            <input
+              type="text"
+              required
+              value={rewardTitle}
+              onChange={(e) => setRewardTitle(e.target.value)}
+              placeholder={rewardType === 'DISCOUNT' ? 'e.g. 20% Off on Total Bill' : 'e.g. 1 Free Latte or Cold Coffee'}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs font-semibold text-slate-900 transition"
+            />
+          </div>
+
+          {/* 4. Optional Cover Banner */}
+          <div>
+            <ImageUploader
+              label="Loyalty Card Banner Photo (Optional)"
+              value={bannerImage}
+              onChange={setBannerImage}
+              folder="campaigns"
+              aspectRatio="video"
+              hint="Shown on your customer's digital stamp card"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>{saving ? 'Saving Setup...' : 'Save Direct Visit Reward'}</span>
+          </button>
+        </form>
+
+        {/* Right Column: Live Customer Card Preview */}
+        <div className="lg:col-span-5 space-y-3">
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            Customer App Card Preview
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            {bannerImage && (
+              <div className="h-32 w-full overflow-hidden bg-slate-100">
+                <img src={bannerImage} alt="Banner Preview" className="w-full h-full object-cover" />
+              </div>
+            )}
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center font-bold">
+                    <Stamp className="w-4 h-4" />
+                  </div>
                   <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="bg-emerald-50 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                        {camp.type} Program
-                      </span>
-                      <span
-                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${camp.status === 'ACTIVE'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-slate-100 text-slate-600'
-                          }`}
-                      >
-                        {camp.status}
-                      </span>
+                    <div className="font-bold text-sm text-slate-950">
+                      {business?.name || 'Your Venue'}
                     </div>
-
-                    <h3 className="text-lg font-bold text-slate-900 leading-snug">{camp.name}</h3>
-                    <p className="text-xs text-slate-500 mt-1.5">{camp.description}</p>
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-slate-100 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Requirement:</span>
-                      <span className="font-bold text-slate-800">
-                        {rule?.conditionValue || camp.targetStamps || 5} {camp.type.toLowerCase()}s
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500 flex items-center gap-1">
-                        <Gift className="w-3.5 h-3.5 text-emerald-600" /> Reward:
-                      </span>
-                      <span className="font-bold text-emerald-700">
-                        {camp.rewardTitle || reward?.title || 'Reward'}
-                      </span>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
-                      <Link
-                        href={`/client/campaigns/${camp.id}`}
-                        className="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-xs"
-                      >
-                        <BarChart3 className="w-3.5 h-3.5 text-amber-600" />
-                        <span>View Details & Customers</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-amber-600" />
-                      </Link>
+                    <div className="text-[11px] text-slate-500">
+                      {targetStamps} Visits Stamp Card
                     </div>
                   </div>
                 </div>
+                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                  0/{targetStamps}
+                </span>
               </div>
-            );
-          })
-        ) : (
-          <div className="col-span-2 bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
-            <Megaphone className="w-8 h-8 text-amber-600 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">No campaigns launched yet</h3>
-            <p className="text-xs text-slate-500">
-              Create your first campaign to reward customers for recurring visits.
-            </p>
-            <Link
-              href="/client/campaigns/create"
-              className="inline-flex items-center gap-1.5 bg-amber-500 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm"
-            >
-              <Plus className="w-4 h-4" /> Start Wizard
-            </Link>
-          </div>
-        )}
-      </div>
 
-      {/* BANNER EDIT MODAL */}
-      {editingCamp && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Update Campaign Cover Banner
-                </h3>
-                <p className="text-xs text-slate-500">
-                  {editingCamp.name} • Displays on customer cards and venue details
-                </p>
+              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70">
+                <div className="text-[10px] font-bold uppercase text-amber-700">
+                  {rewardType === 'DISCOUNT' ? 'Discount Reward' : 'Free Item Reward'}
+                </div>
+                <div className="text-sm font-bold text-slate-900 mt-0.5">
+                  {rewardTitle || 'Enter reward above...'}
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setEditingCamp(null)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 text-amber-600 hover:text-slate-700 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            <ImageUploader
-              label="Select or Paste Banner Image"
-              value={newBannerUrl}
-              onChange={setNewBannerUrl}
-              folder="campaigns"
-              aspectRatio="video"
-              hint="Upload PNG/JPG to Cloudinary or paste direct Cloudinary URL"
-            />
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditingCamp(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveBanner}
-                disabled={savingBanner || !newBannerUrl}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition flex items-center gap-1.5 disabled:opacity-50"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{savingBanner ? 'Saving...' : 'Save Banner to Cloudinary'}</span>
-              </button>
+              <div className="grid grid-cols-5 gap-2">
+                {Array.from({ length: Math.min(targetStamps, 10) }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`aspect-square rounded-xl border flex items-center justify-center text-xs font-bold ${
+                      i === 0
+                        ? 'bg-amber-500 text-slate-950 border-amber-400'
+                        : 'bg-slate-50 text-slate-400 border-slate-200'
+                    }`}
+                  >
+                    {i === 0 ? '✓' : i + 1}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

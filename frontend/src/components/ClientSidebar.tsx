@@ -37,7 +37,7 @@ export const ClientSidebar: React.FC = () => {
 
   const ownerLinks = [
     { label: 'Overview', href: '/client/dashboard', icon: LayoutDashboard },
-    { label: 'Campaigns', href: '/client/campaigns', icon: Megaphone },
+    { label: 'Loyalty Reward', href: '/client/campaigns', icon: Megaphone },
     { label: 'Dynamic QR Kiosk', href: '/client/qr', icon: QrCode },
     { label: 'Redemptions', href: '/client/redemptions', icon: CheckCircle2 },
     { label: 'Visits Ledger', href: '/client/visits', icon: Footprints },
