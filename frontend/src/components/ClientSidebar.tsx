@@ -54,29 +54,23 @@ export const ClientSidebar: React.FC = () => {
   return (
     <aside className="w-64 bg-white border-r border-slate-200 min-h-[calc(100vh-4rem)] p-4 flex flex-col justify-between shrink-0 hidden md:flex">
       <div>
-        <div className="mb-6 px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-800 text-white shadow-sm">
+        <div className="mb-6 px-3.5 py-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-slate-900">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-amber-800/70 uppercase tracking-wider">
               Active Tenant
             </span>
-            <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                isStaff
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                  : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-              }`}
-            >
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
               {isStaff ? 'STAFF MODE' : 'OWNER'}
             </span>
           </div>
 
-          <div className="text-sm font-bold text-white truncate mt-1.5">
+          <div className="text-sm font-bold text-slate-900 truncate mt-1.5">
             {business ? business.name : 'Business Console'}
           </div>
 
           {user && (
-            <div className="text-[11px] text-slate-400 truncate mt-0.5 font-medium">
-              Owner: <span className="font-semibold text-amber-300">{user.name}</span>
+            <div className="text-[11px] text-slate-500 truncate mt-0.5 font-medium">
+              Owner: <span className="font-semibold text-amber-800">{user.name}</span>
             </div>
           )}
         </div>
@@ -92,11 +86,11 @@ export const ClientSidebar: React.FC = () => {
                 href={link.href}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
                   isActive
-                    ? 'bg-slate-900 text-white font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-amber-50/60'
+                    ? 'bg-amber-50 text-amber-900 font-semibold border border-amber-200/70'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-amber-50/40'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-amber-400' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'text-amber-600' : 'text-slate-400'}`} />
                 <span>{link.label}</span>
               </Link>
             );

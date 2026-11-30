@@ -106,9 +106,9 @@ export default function ClientDashboardPage() {
 
           <Link
             href="/client/campaigns/create"
-            className="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl border border-slate-800 flex items-center gap-1.5 transition active:scale-[0.99]"
+            className="bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs px-4 py-2.5 rounded-xl border border-amber-200 flex items-center gap-1.5 transition active:scale-[0.99]"
           >
-            <Megaphone className="w-3.5 h-3.5 text-amber-400" />
+            <Megaphone className="w-3.5 h-3.5 text-amber-600" />
             <span>New Campaign</span>
           </Link>
         </div>
@@ -123,23 +123,19 @@ export default function ClientDashboardPage() {
               key={i}
               className={`p-5 rounded-2xl border transition flex flex-col justify-between ${
                 c.highlight
-                  ? 'bg-gradient-to-br from-slate-900 to-slate-950 border-slate-800 text-white shadow-md'
-                  : 'bg-white border-slate-200/90 text-slate-900 shadow-xs hover:border-amber-300/80 hover:shadow-sm'
+                  ? 'bg-gradient-to-br from-white to-amber-50/50 border-amber-200/90 text-slate-900 shadow-xs hover:border-amber-300'
+                  : 'bg-white border-slate-200/90 text-slate-900 shadow-xs hover:border-amber-200 hover:shadow-sm'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`text-[11px] font-bold uppercase tracking-wider truncate ${
-                    c.highlight ? 'text-slate-400' : 'text-slate-500'
-                  }`}
-                >
+                <span className="text-[11px] font-bold uppercase tracking-wider truncate text-slate-500">
                   {c.title}
                 </span>
                 <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
                     c.highlight
-                      ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                      : 'bg-amber-50 text-amber-600 border-amber-200/70'
+                      ? 'bg-amber-100 text-amber-700 border-amber-200'
+                      : 'bg-amber-50 text-amber-600 border-amber-200/60'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -147,26 +143,16 @@ export default function ClientDashboardPage() {
               </div>
 
               <div className="mt-4">
-                <div
-                  className={`text-3xl font-bold tracking-tight tabular-nums leading-none ${
-                    c.highlight ? 'text-white' : 'text-slate-950'
-                  }`}
-                >
+                <div className="text-3xl font-bold tracking-tight tabular-nums leading-none text-slate-950">
                   {loading ? '—' : c.value}
                 </div>
-                <div
-                  className={`flex items-center gap-1.5 mt-2.5 text-xs font-medium ${
-                    c.highlight ? 'text-slate-400' : 'text-slate-500'
-                  }`}
-                >
+                <div className="flex items-center gap-1.5 mt-2.5 text-xs font-medium text-slate-500">
                   <span
                     className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                       Number(c.value) > 0
                         ? c.highlight
-                          ? 'bg-amber-400'
+                          ? 'bg-amber-500'
                           : 'bg-emerald-500'
-                        : c.highlight
-                        ? 'bg-slate-700'
                         : 'bg-slate-300'
                     }`}
                   />
@@ -251,7 +237,7 @@ export default function ClientDashboardPage() {
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                         act.type === 'VISIT'
                           ? 'bg-amber-50 text-amber-600 border border-amber-200/70'
-                          : 'bg-slate-900 text-amber-400'
+                          : 'bg-amber-100 text-amber-700 border border-amber-200'
                       }`}
                     >
                       {act.type === 'VISIT' ? (
@@ -322,7 +308,7 @@ export default function ClientDashboardPage() {
                 data.topCustomers.map((cust: any) => (
                   <tr key={cust.id} className="hover:bg-amber-50/30 transition">
                     <td className="px-6 py-3.5 font-bold text-slate-900 flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-[10px]">
+                      <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center font-bold text-[10px]">
                         {cust.user.name.charAt(0)}
                       </div>
                       <span>{cust.user.name}</span>
