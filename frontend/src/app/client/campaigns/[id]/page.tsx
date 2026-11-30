@@ -267,7 +267,7 @@ export default function CampaignDetailPage() {
 
           {/* Reward Highlight Badge */}
           <div className="shrink-0 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 min-w-[260px]">
-            <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-600/20">
+            <div className="w-11 h-11 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
               <Gift className="w-6 h-6" />
             </div>
             <div className="min-w-0">
@@ -405,7 +405,7 @@ export default function CampaignDetailPage() {
                 key={index}
                 className={`aspect-square sm:aspect-auto sm:h-12 rounded-xl flex items-center justify-center font-mono text-xs font-bold border transition ${
                   index < 2
-                    ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm'
+                    ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                     : isMilestone
                     ? 'bg-amber-400/20 border-amber-400/50 text-amber-300'
                     : 'bg-white/5 border-white/10 text-slate-400'

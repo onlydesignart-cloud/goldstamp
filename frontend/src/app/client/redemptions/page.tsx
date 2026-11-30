@@ -131,7 +131,7 @@ export default function ClientRedemptionsPage() {
           <button
             type="submit"
             disabled={loading || !code.trim()}
-            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-md shadow-emerald-500/20 transition disabled:opacity-50 flex items-center justify-center gap-2 active:scale-95"
+            className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm py-3.5 rounded-xl shadow-md shadow-amber-500/20 transition disabled:opacity-50 flex items-center justify-center gap-2 active:scale-95"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>{loading ? 'Verifying...' : 'Verify & Mark as REDEEMED'}</span>
@@ -187,7 +187,7 @@ export default function ClientRedemptionsPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickRedeem(v.code)}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition active:scale-95"
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition active:scale-95"
                     >
                       Redeem
                     </button>

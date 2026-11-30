@@ -114,7 +114,7 @@ function VerifyEmailContent() {
 
               <Link
                 href="/client/login"
-                className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
               >
                 <span>Continue to Merchant Login</span>
                 <ArrowRight className="w-4 h-4" />
@@ -138,7 +138,7 @@ function VerifyEmailContent() {
               <div className="space-y-2 pt-2">
                 <Link
                   href="/client/register"
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
                 >
                   <span>Register Your Business</span>
                   <ArrowRight className="w-4 h-4" />

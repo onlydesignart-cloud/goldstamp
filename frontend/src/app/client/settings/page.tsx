@@ -250,7 +250,7 @@ export default function ClientSettingsPage() {
                       onClick={() => setCooldownMinutes(mins)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                         cooldownMinutes === mins
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-amber-500 text-slate-950'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >
@@ -302,7 +302,7 @@ export default function ClientSettingsPage() {
                       onClick={() => setMaxStampsPerDay(max)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                         maxStampsPerDay === max
-                          ? 'bg-emerald-600 text-white'
+                          ? 'bg-amber-500 text-slate-950'
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >

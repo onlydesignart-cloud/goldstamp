@@ -334,7 +334,7 @@ export default function ClientSubscriptionPage() {
                       onClick={() => handleOpenCheckout(p)}
                       className={`w-full font-bold text-xs py-2.5 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 ${
                         isPopular
-                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
                           : 'bg-slate-900 hover:bg-slate-800 text-white'
                       }`}
                     >
@@ -506,7 +506,7 @@ export default function ClientSubscriptionPage() {
                 type="button"
                 onClick={handleCompletePayment}
                 disabled={processing}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition disabled:opacity-50 flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-md transition disabled:opacity-50 flex items-center gap-1.5"
               >
                 {processing ? (
                   <>

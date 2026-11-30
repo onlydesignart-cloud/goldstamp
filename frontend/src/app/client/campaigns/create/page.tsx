@@ -232,7 +232,7 @@ export default function CreateCampaignSimplePage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Sparkles className="w-4 h-4" />
               <span>{loading ? 'Launching...' : 'Launch Loyalty Program Now'}</span>
@@ -295,7 +295,7 @@ export default function CreateCampaignSimplePage() {
                     key={i}
                     className={`h-9 rounded-xl flex items-center justify-center border font-mono text-xs font-bold ${
                       i < 3
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm'
+                        ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
                         : 'bg-white/5 border-white/10 text-slate-500'
                     }`}
                   >

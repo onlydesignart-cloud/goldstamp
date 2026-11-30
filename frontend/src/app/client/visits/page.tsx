@@ -101,7 +101,7 @@ export default function ClientVisitsPage() {
           </button>
           <Link
             href="/client/qr"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-500 hover:bg-amber-400 rounded-xl shadow-sm transition"
           >
             <QrCode className="w-3.5 h-3.5" />
             Open Counter QR Kiosk
@@ -254,7 +254,7 @@ export default function ClientVisitsPage() {
       {/* Guide Banner */}
       <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+          <div className="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 mt-0.5">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
@@ -268,7 +268,7 @@ export default function ClientVisitsPage() {
         </div>
         <Link
           href="/client/qr"
-          className="shrink-0 px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition"
+          className="shrink-0 px-3.5 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl shadow-sm transition"
         >
           Open Counter Kiosk
         </Link>

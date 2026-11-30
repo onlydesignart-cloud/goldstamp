@@ -169,7 +169,7 @@ export default function ClientCustomersPage() {
             onClick={() => setFilter('recent')}
             className={`px-3 py-2 rounded-xl text-xs font-semibold transition shadow-sm ${
               filter === 'recent'
-                ? 'bg-emerald-600 text-white'
+                ? 'bg-amber-500 text-slate-950'
                 : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >

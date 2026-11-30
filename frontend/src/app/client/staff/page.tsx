@@ -161,7 +161,7 @@ export default function ClientStaffPage() {
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition"
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition"
           >
             <Plus className="w-4 h-4" />
             <span>Add Staff Member</span>
@@ -437,7 +437,7 @@ export default function ClientStaffPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold shadow-sm transition disabled:opacity-50"
                 >
                   {saving ? 'Creating Account...' : 'Create Staff Login'}
                 </button>

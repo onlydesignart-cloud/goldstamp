@@ -89,7 +89,7 @@ export default function ClientCampaignsPage() {
 
         <Link
           href="/client/campaigns/create"
-          className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition"
+          className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition"
         >
           <Plus className="w-4 h-4" />
           <span>Launch New Campaign</span>
@@ -148,7 +148,7 @@ export default function ClientCampaignsPage() {
                     <span className="text-xs font-bold text-slate-700 group-hover:text-emerald-700">
                       + Add Campaign Cover Banner
                     </span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="text-[10px] text-amber-600">
                       Upload or paste Cloudinary image URL
                     </span>
                   </button>
@@ -194,11 +194,11 @@ export default function ClientCampaignsPage() {
                     <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
                       <Link
                         href={`/client/campaigns/${camp.id}`}
-                        className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-xs"
+                        className="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-xs"
                       >
-                        <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />
+                        <BarChart3 className="w-3.5 h-3.5 text-amber-600" />
                         <span>View Details & Customers</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                        <ArrowRight className="w-3.5 h-3.5 text-amber-600" />
                       </Link>
                     </div>
                   </div>
@@ -208,14 +208,14 @@ export default function ClientCampaignsPage() {
           })
         ) : (
           <div className="col-span-2 bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
-            <Megaphone className="w-8 h-8 text-slate-400 mx-auto" />
+            <Megaphone className="w-8 h-8 text-amber-600 mx-auto" />
             <h3 className="text-base font-bold text-slate-800">No campaigns launched yet</h3>
             <p className="text-xs text-slate-500">
               Create your first campaign to reward customers for recurring visits.
             </p>
             <Link
               href="/client/campaigns/create"
-              className="inline-flex items-center gap-1.5 bg-emerald-600 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm"
+              className="inline-flex items-center gap-1.5 bg-amber-500 text-slate-950 font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm"
             >
               <Plus className="w-4 h-4" /> Start Wizard
             </Link>
@@ -239,7 +239,7 @@ export default function ClientCampaignsPage() {
               <button
                 type="button"
                 onClick={() => setEditingCamp(null)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition"
+                className="p-1.5 rounded-xl hover:bg-slate-100 text-amber-600 hover:text-slate-700 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -266,7 +266,7 @@ export default function ClientCampaignsPage() {
                 type="button"
                 onClick={handleSaveBanner}
                 disabled={savingBanner || !newBannerUrl}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5 disabled:opacity-50"
+                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{savingBanner ? 'Saving...' : 'Save Banner to Cloudinary'}</span>
