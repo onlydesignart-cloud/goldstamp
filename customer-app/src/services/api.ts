@@ -417,8 +417,39 @@ export const CustomerApi = {
     return [...activeCards];
   },
 
-  // Get active and redeemed reward vouchers
+  // Get active and redeemed reward vouchers (synced from live Supabase RewardRedemption)
   getVouchers: async (): Promise<RewardVoucher[]> => {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/RewardRedemption?userId=eq.${encodeURIComponent(currentCustomer.id)}&select=*,reward:Reward(*),business:Business(id,name,logo)&order=claimedAt.desc`,
+        {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+        }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          const synced: RewardVoucher[] = rows.map((r: any) => ({
+            id: r.id,
+            businessId: r.businessId,
+            businessName: r.business?.name || 'Merchant Venue',
+            businessLogo: r.business?.logo,
+            title: r.reward?.title || 'Milestone Reward',
+            description: r.reward?.description || 'Show this code at the counter to claim your free reward!',
+            code: r.code,
+            status: r.status === 'REDEEMED' ? 'REDEEMED' : r.status === 'EXPIRED' ? 'EXPIRED' : 'AVAILABLE',
+            unlockedAt: r.claimedAt || new Date().toISOString(),
+          }));
+          activeVouchers = synced;
+          return synced;
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to fetch vouchers from Supabase:', err);
+    }
     return [...activeVouchers];
   },
 
@@ -428,6 +459,20 @@ export const CustomerApi = {
     if (v) {
       v.status = 'REDEEMED';
     }
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/RewardRedemption?id=eq.${encodeURIComponent(voucherId)}`, {
+        method: 'PATCH',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          status: 'REDEEMED',
+          redeemedAt: new Date().toISOString(),
+        }),
+      });
+    } catch {}
     return true;
   },
 
@@ -599,6 +644,7 @@ export const CustomerApi = {
       let businessName = 'Venue';
       let targetStamps = 5;
       let rewardTitle = 'Milestone Reward';
+      let rewardId: string | null = null;
       let campaignName = 'Loyalty Pass';
       let bannerImage: string | undefined;
 
@@ -614,7 +660,8 @@ export const CustomerApi = {
             bannerImage = matchedCamp.bannerImage;
             const rule = matchedCamp.rules?.[0];
             targetStamps = Number(rule?.conditionValue) || 5;
-            rewardTitle = rule?.rewardValue || 'Milestone Reward';
+            rewardTitle = matchedCamp.rewards?.[0]?.title || rule?.rewardValue || 'Milestone Reward';
+            rewardId = matchedCamp.rewards?.[0]?.id || null;
           }
         }
       }
@@ -786,13 +833,59 @@ export const CustomerApi = {
       let rewardUnlocked = false;
       if (updatedStamps > 0 && updatedStamps % targetStamps === 0) {
         rewardUnlocked = true;
+        const voucherCode = `GS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+        const vchId = `vch_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+
+        // Ensure a valid Reward row exists in Supabase (required FK for RewardRedemption)
+        if (!rewardId) {
+          rewardId = `rew_${Date.now()}`;
+          await fetch(`${SUPABASE_URL}/rest/v1/Reward`, {
+            method: 'POST',
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              id: rewardId,
+              businessId: targetBizId,
+              campaignId: targetCampId,
+              title: rewardTitle,
+              description: `Reward unlocked for completing ${targetStamps} visits`,
+              type: 'FREE_PRODUCT',
+              value: rewardTitle,
+              status: 'AVAILABLE',
+              updatedAt: now,
+            }),
+          });
+        }
+
+        // Persist RewardRedemption in live Supabase DB so Merchant Counter can verify & redeem it!
+        await fetch(`${SUPABASE_URL}/rest/v1/RewardRedemption`, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            id: vchId,
+            rewardId,
+            userId: currentCustomer.id,
+            businessId: targetBizId,
+            code: voucherCode,
+            status: 'CLAIMED',
+            claimedAt: now,
+          }),
+        });
+
         const newVoucher: RewardVoucher = {
-          id: `vch_${Date.now()}`,
+          id: vchId,
           businessId: targetBizId,
           businessName,
           title: rewardTitle,
           description: `Reward unlocked for completing ${targetStamps} visits at ${businessName}!`,
-          code: `GS-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+          code: voucherCode,
           status: 'AVAILABLE',
           unlockedAt: now,
         };

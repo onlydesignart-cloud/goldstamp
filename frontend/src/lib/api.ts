@@ -1283,7 +1283,7 @@ export const api = {
             .from('RewardRedemption')
             .select('*, user:User(*), reward:Reward(*)')
             .eq('businessId', camp.businessId)
-            .order('issuedAt', { ascending: false })
+            .order('claimedAt', { ascending: false })
             .limit(100);
           if (dbRedemptions) redemptions = dbRedemptions;
 
@@ -1940,9 +1940,9 @@ export const api = {
                 userId: activeCustId,
                 businessId: bizId,
                 rewardId: targetCamp?.rewards?.[0]?.id || `rew_${Date.now()}`,
-                voucherCode,
-                status: 'AVAILABLE',
-                issuedAt: new Date().toISOString(),
+                code: voucherCode,
+                status: 'CLAIMED',
+                claimedAt: new Date().toISOString(),
               });
             }
 
@@ -2292,7 +2292,6 @@ export const api = {
   verifyRedemption: async (businessId: string, code: string): Promise<ApiResponse<any>> => {
     return asyncWrap(async () => {
       const cleanCode = sanitizeVoucherCode(code);
-      let supaRedemption: any = null;
 
       if (typeof window !== 'undefined') {
         try {
@@ -2300,35 +2299,52 @@ export const api = {
           const merchantUser = localStorage.getItem('goldstamp_merchant_user');
           const verifierId = merchantUser ? safeJsonParse<any>(merchantUser, null)?.id : null;
 
-          const { data: updated, error } = await supabase
+          // 1. Look up existing voucher by code in Supabase RewardRedemption
+          const { data: existing, error: fetchErr } = await supabase
             .from('RewardRedemption')
-            .update({
-              status: 'REDEEMED',
-              redeemedAt: new Date().toISOString(),
-              verifiedBy: verifierId || null,
-            })
-            .eq('code', cleanCode)
             .select('*, reward:Reward(*), user:User(*)')
+            .ilike('code', cleanCode)
             .maybeSingle();
 
-          if (!error && updated) {
-            supaRedemption = updated;
+          if (!fetchErr && existing) {
+            if (businessId && existing.businessId && existing.businessId !== businessId) {
+              throw new Error('This voucher code belongs to a different business.');
+            }
+            if (existing.status === 'REDEEMED') {
+              throw new Error('This voucher code has already been redeemed.');
+            }
+
+            const { data: updated, error: updErr } = await supabase
+              .from('RewardRedemption')
+              .update({
+                status: 'REDEEMED',
+                redeemedAt: new Date().toISOString(),
+                verifiedBy: verifierId || null,
+              })
+              .eq('id', existing.id)
+              .select('*, reward:Reward(*), user:User(*)')
+              .maybeSingle();
+
+            if (!updErr && updated) {
+              return {
+                id: updated.id,
+                voucherCode: updated.code,
+                rewardTitle: updated.reward?.title || 'Loyalty Reward',
+                customerName: updated.user?.name || 'Customer',
+                status: 'REDEEMED',
+                redeemedAt: updated.redeemedAt,
+              };
+            }
           }
-        } catch (e) {
+        } catch (e: any) {
+          if (e?.message?.includes('already been redeemed') || e?.message?.includes('different business')) {
+            throw e;
+          }
           console.warn('Supabase verifyRedemption note:', e);
         }
       }
 
-      const mockRes = mockStore.verifyRedemption(businessId, cleanCode);
-      if (supaRedemption) {
-        return {
-          ...mockRes,
-          rewardTitle: supaRedemption.reward?.title || mockRes.rewardTitle,
-          customerName: supaRedemption.user?.name || mockRes.customerName,
-          status: 'REDEEMED',
-        };
-      }
-      return mockRes;
+      return mockStore.verifyRedemption(businessId, cleanCode);
     }, 'Reward redeemed successfully');
   },
 
