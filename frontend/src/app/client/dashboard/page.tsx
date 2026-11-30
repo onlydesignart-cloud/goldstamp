@@ -39,6 +39,7 @@ export default function ClientDashboardPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [timeRange, setTimeRange] = useState<'7d' | '30d' | 'all'>('7d');
 
   const loadMetrics = async () => {
     if (!business?.id) {
@@ -120,7 +121,24 @@ export default function ClientDashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Time Range Filter */}
+          <div className="inline-flex p-1 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            {(['7d', '30d', 'all'] as const).map((range) => (
+              <button
+                key={range}
+                onClick={() => setTimeRange(range)}
+                className={`px-2.5 py-1 rounded-lg font-semibold transition ${
+                  timeRange === range
+                    ? 'bg-amber-500 text-slate-950 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {range === '7d' ? '7 Days' : range === '30d' ? '30 Days' : 'All Time'}
+              </button>
+            ))}
+          </div>
+
           <button
             onClick={loadMetrics}
             disabled={isRefreshing}

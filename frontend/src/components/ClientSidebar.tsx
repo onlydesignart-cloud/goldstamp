@@ -42,7 +42,6 @@ export const ClientSidebar: React.FC = () => {
     { label: 'Redemptions', href: '/client/redemptions', icon: CheckCircle2 },
     { label: 'Visits Ledger', href: '/client/visits', icon: Footprints },
     { label: 'Customers', href: '/client/customers', icon: Users },
-    { label: 'Analytics', href: '/client/analytics', icon: BarChart3 },
     { label: 'Staff Logins', href: '/client/staff', icon: UserCheck },
     { label: 'Subscription', href: '/client/subscription', icon: CreditCard },
     { label: 'Settings', href: '/client/settings', icon: Settings },
