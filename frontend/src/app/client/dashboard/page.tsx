@@ -105,30 +105,30 @@ export default function ClientDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-xs">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="h-2 w-2 rounded-full bg-amber-500"></span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600">
-              GoldStamp Merchant Console
+            <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 truncate">
+              {business?.name || 'Your Business'}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight">
             Business Console Overview
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Real-time loyalty analytics &amp; performance for <span className="font-semibold text-slate-800">{business?.name || 'your venue'}</span>
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           {/* Time Range Filter */}
-          <div className="inline-flex p-1 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+          <div className="inline-flex p-1 bg-slate-50 border border-slate-200 rounded-xl text-xs shrink-0">
             {(['7d', '30d', 'all'] as const).map((range) => (
               <button
                 key={range}
                 onClick={() => setTimeRange(range)}
-                className={`px-2.5 py-1 rounded-lg font-semibold transition ${
+                className={`px-2.5 py-1 rounded-lg font-semibold transition whitespace-nowrap ${
                   timeRange === range
                     ? 'bg-amber-500 text-slate-950 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -142,7 +142,7 @@ export default function ClientDashboardPage() {
           <button
             onClick={loadMetrics}
             disabled={isRefreshing}
-            className="p-2.5 text-slate-600 hover:text-amber-700 bg-white border border-slate-200 rounded-xl shadow-2xs hover:border-amber-300 transition"
+            className="p-2 text-slate-600 hover:text-amber-700 bg-white border border-slate-200 rounded-xl shadow-2xs hover:border-amber-300 transition shrink-0"
             title="Refresh Analytics"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-amber-600' : ''}`} />
@@ -150,15 +150,15 @@ export default function ClientDashboardPage() {
 
           <Link
             href="/client/qr"
-            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm shadow-amber-500/20 flex items-center gap-1.5 transition active:scale-[0.99]"
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm shadow-amber-500/20 flex items-center gap-1.5 transition active:scale-[0.99] whitespace-nowrap shrink-0"
           >
-            <QrCode className="w-4 h-4" />
-            <span>Open Counter Kiosk</span>
+            <QrCode className="w-3.5 h-3.5" />
+            <span>Counter Kiosk</span>
           </Link>
 
           <Link
             href="/client/campaigns/create"
-            className="bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs px-4 py-2.5 rounded-xl border border-amber-200 flex items-center gap-1.5 transition active:scale-[0.99]"
+            className="bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs px-3.5 py-2 rounded-xl border border-amber-200 flex items-center gap-1.5 transition active:scale-[0.99] whitespace-nowrap shrink-0"
           >
             <Megaphone className="w-3.5 h-3.5 text-amber-600" />
             <span>New Campaign</span>
