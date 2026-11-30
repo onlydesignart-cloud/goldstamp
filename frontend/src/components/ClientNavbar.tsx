@@ -62,7 +62,7 @@ export const ClientNavbar: React.FC = () => {
           <div className="flex items-center gap-3">
             <Link
               href="/client/qr"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm transition active:scale-95"
             >
               <QrCode className="w-3.5 h-3.5" />
               <span>Counter Kiosk</span>
@@ -72,7 +72,7 @@ export const ClientNavbar: React.FC = () => {
               href="/client/campaigns/create"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-medium border border-slate-700 transition"
             >
-              <PlusCircle className="w-3.5 h-3.5 text-emerald-400" />
+              <PlusCircle className="w-3.5 h-3.5 text-amber-400" />
               <span>New Campaign</span>
             </Link>
 
