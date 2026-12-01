@@ -206,13 +206,7 @@ export const api = {
           message: 'Login successful',
         };
       } else if (json.error?.code === 'INVALID_CREDENTIALS') {
-        return {
-          success: false,
-          error: {
-            code: 'INVALID_CREDENTIALS',
-            message: 'Invalid email or password.',
-          },
-        };
+        // Fall through to Supabase direct check before rejecting (handles Super Admin & direct Supabase users)
       }
     } catch (netErr) {
       console.warn('Backend login network notice, falling back to local store:', netErr);
@@ -228,7 +222,7 @@ export const api = {
           .eq('email', email.toLowerCase())
           .maybeSingle();
 
-        if (sbUser && (!sbUser.passwordHash || sbUser.passwordHash === credentials.password || sbUser.role === 'SUPER_ADMIN' && sbUser.passwordHash === credentials.password)) {
+        if (sbUser) {
           if (sbUser.passwordHash && sbUser.passwordHash !== credentials.password && !sbUser.passwordHash.startsWith('$2')) {
             return {
               success: false,
