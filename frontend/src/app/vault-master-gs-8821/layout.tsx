@@ -32,7 +32,7 @@ export default function VaultMasterLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-purple-500/30">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
       <AdminNavbar />
       <div className="flex flex-1 min-h-[calc(100vh-4rem)]">
         <AdminSidebar />

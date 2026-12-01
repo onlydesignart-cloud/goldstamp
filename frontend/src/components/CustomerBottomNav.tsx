@@ -9,7 +9,7 @@ export const CustomerBottomNav: React.FC = () => {
   const pathname = usePathname();
 
   // Don't show bottom nav on client or admin portals
-  if (pathname.startsWith('/client') || pathname.startsWith('/admin')) {
+  if (pathname.startsWith('/client') || pathname.startsWith('/admin') || pathname.startsWith('/vault-master-gs-8821')) {
     return null;
   }
 

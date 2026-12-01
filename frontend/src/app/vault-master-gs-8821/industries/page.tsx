@@ -66,15 +66,15 @@ export default function AdminIndustriesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">Dynamic Industry Categories</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Dynamic Industry Categories</h1>
+          <p className="text-xs text-slate-500 mt-1">
             Configure business industries, icons, and activation toggles dynamically without hardcoding.
           </p>
         </div>
 
         <button
           onClick={() => setShowAdd(true)}
-          className="bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-sm"
+          className="bg-amber-500 text-slate-950 hover:bg-purple-700 text-slate-900 font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition shadow-sm"
         >
           <Plus className="w-4 h-4" />
           <span>Add Industry</span>
@@ -85,11 +85,11 @@ export default function AdminIndustriesPage() {
         {industries.map((ind) => (
           <div
             key={ind.id}
-            className="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl flex items-start justify-between shadow-sm"
+            className="bg-white border border-slate-200 p-5 rounded-2xl flex items-start justify-between shadow-sm"
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold text-white text-base">{ind.name}</span>
+                <span className="font-bold text-slate-900 text-base">{ind.name}</span>
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     ind.isActive ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/15 text-red-300 border border-red-500/30'
@@ -98,15 +98,15 @@ export default function AdminIndustriesPage() {
                   {ind.isActive ? 'Active' : 'Disabled'}
                 </span>
               </div>
-              <div className="text-xs text-slate-400 font-mono mt-1">slug: {ind.slug}</div>
-              <div className="text-xs text-purple-300 mt-3 font-semibold">
+              <div className="text-xs text-slate-500 font-mono mt-1">slug: {ind.slug}</div>
+              <div className="text-xs text-amber-700 mt-3 font-semibold">
                 {ind.businessCount || 0} Businesses Enrolled
               </div>
             </div>
 
             <button
               onClick={() => handleToggle(ind.id)}
-              className="text-xs text-slate-400 hover:text-white underline transition"
+              className="text-xs text-slate-500 hover:text-slate-900 underline transition"
             >
               {ind.isActive ? 'Disable' : 'Enable'}
             </button>
@@ -115,12 +115,12 @@ export default function AdminIndustriesPage() {
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="font-bold text-white text-lg">Add Industry Category</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-50 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <h3 className="font-bold text-slate-900 text-lg">Add Industry Category</h3>
             <form onSubmit={handleCreate} className="space-y-3 text-xs">
               <div>
-                <label className="text-slate-300 block mb-1">Industry Name</label>
+                <label className="text-slate-700 block mb-1">Industry Name</label>
                 <input
                   type="text"
                   required
@@ -130,18 +130,18 @@ export default function AdminIndustriesPage() {
                     setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
                   }}
                   placeholder="e.g. Laser Tag & Arcade"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-white focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                 />
               </div>
 
               <div>
-                <label className="text-slate-300 block mb-1">Slug</label>
+                <label className="text-slate-700 block mb-1">Slug</label>
                 <input
                   type="text"
                   required
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-white focus:outline-none font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:outline-none font-mono"
                 />
               </div>
 
@@ -149,14 +149,14 @@ export default function AdminIndustriesPage() {
                 <button
                   type="button"
                   onClick={() => setShowAdd(false)}
-                  className="px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 transition"
+                  className="px-3 py-2 rounded-xl text-slate-500 hover:bg-slate-100 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold transition"
+                  className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 text-slate-900 font-semibold transition"
                 >
                   {saving ? 'Creating...' : 'Create'}
                 </button>

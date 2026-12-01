@@ -27,7 +27,7 @@ export const Navbar: React.FC = () => {
 
   // Isolate internal consoles: Do not render public Navbar on merchant dashboard / counter kiosk or admin
   const isMerchantAuth = pathname === '/client/login' || pathname === '/client/register';
-  if ((pathname?.startsWith('/client') && !isMerchantAuth) || pathname?.startsWith('/admin')) {
+  if ((pathname?.startsWith('/client') && !isMerchantAuth) || pathname?.startsWith('/admin') || pathname?.startsWith('/vault-master-gs-8821')) {
     return null;
   }
 

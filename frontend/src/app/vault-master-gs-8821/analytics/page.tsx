@@ -122,7 +122,7 @@ export default function AdminAnalyticsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Platform-Wide Telemetry & Performance
             </h1>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-full">
@@ -130,7 +130,7 @@ export default function AdminAnalyticsPage() {
               Live Ingestion
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Macro telemetry across all industry verticals, footfall velocity, digital stamp circulation, and voucher conversions.
           </p>
         </div>
@@ -138,18 +138,18 @@ export default function AdminAnalyticsPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportVisitsCsv}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition border border-slate-700 shadow-sm flex items-center gap-1.5 text-xs font-semibold"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-slate-900 transition border border-slate-200 shadow-sm flex items-center gap-1.5 text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5 text-emerald-400" />
             <span>Export Visits CSV</span>
           </button>
 
           {/* Time range pills */}
-          <div className="inline-flex p-1 bg-slate-800/80 border border-slate-700 rounded-xl text-xs">
+          <div className="inline-flex p-1 bg-slate-100 border border-slate-200 rounded-xl text-xs">
             <button
               onClick={() => setTimeRange('30D')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                timeRange === '30D' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                timeRange === '30D' ? 'bg-amber-500 text-slate-950 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               30 Days
@@ -157,7 +157,7 @@ export default function AdminAnalyticsPage() {
             <button
               onClick={() => setTimeRange('90D')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                timeRange === '90D' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                timeRange === '90D' ? 'bg-amber-500 text-slate-950 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               90 Days
@@ -165,7 +165,7 @@ export default function AdminAnalyticsPage() {
             <button
               onClick={() => setTimeRange('ALL')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                timeRange === 'ALL' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                timeRange === 'ALL' ? 'bg-amber-500 text-slate-950 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               All Time
@@ -175,9 +175,9 @@ export default function AdminAnalyticsPage() {
           <button
             onClick={loadData}
             title="Refresh Telemetry"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700 shadow-sm"
+            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition border border-slate-200 shadow-sm"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-400' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-amber-600' : ''}`} />
           </button>
         </div>
       </div>
@@ -185,45 +185,45 @@ export default function AdminAnalyticsPage() {
       {/* 5 Core Telemetry KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {/* Total Visits */}
-        <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">Total Check-Ins</span>
+              <span className="text-[11px] font-semibold text-slate-500">Total Check-Ins</span>
               <div className="p-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
                 <Footprints className="w-3.5 h-3.5 text-indigo-400" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white mt-2 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-2 tracking-tight">
               {loading ? '...' : summary.totalVisits}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
             <span>Avg / Customer</span>
             <span className="font-bold text-indigo-400">{summary.avgVisitsPerCustomer} visits</span>
           </div>
         </div>
 
         {/* Stamps Circulation */}
-        <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">Stamps Issued</span>
+              <span className="text-[11px] font-semibold text-slate-500">Stamps Issued</span>
               <div className="p-1.5 rounded-xl bg-teal-500/10 border border-teal-500/20">
                 <Stamp className="w-3.5 h-3.5 text-teal-400" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white mt-2 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-2 tracking-tight">
               {loading ? '...' : summary.totalStamps}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
             <span>Stamping Velocity</span>
             <span className="font-bold text-teal-400">{summary.avgStampsPerVisit}x / check-in</span>
           </div>
         </div>
 
         {/* Voucher Redemption Rate */}
-        <div className="bg-slate-900/90 border border-emerald-500/30 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-emerald-950/20">
+        <div className="bg-white border border-emerald-500/30 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-emerald-950/20">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold text-emerald-300">Voucher Burn Rate</span>
@@ -235,45 +235,45 @@ export default function AdminAnalyticsPage() {
               {loading ? '...' : `${summary.redemptionRate}%`}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
             <span>Redeemed / Unlocked</span>
             <span className="font-bold text-emerald-400">{summary.totalRedemptions} of {summary.totalRewards}</span>
           </div>
         </div>
 
         {/* Customer Repeat Rate */}
-        <div className="bg-slate-900/90 border border-purple-500/30 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-purple-950/20">
+        <div className="bg-white border border-amber-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-purple-950/20">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-purple-300">Repeat Patron Rate</span>
-              <div className="p-1.5 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                <Flame className="w-3.5 h-3.5 text-purple-400" />
+              <span className="text-[11px] font-semibold text-amber-700">Repeat Patron Rate</span>
+              <div className="p-1.5 rounded-xl bg-amber-50 border border-amber-200">
+                <Flame className="w-3.5 h-3.5 text-amber-600" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white mt-2 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-2 tracking-tight">
               {loading ? '...' : `${summary.repeatRate}%`}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
             <span>Cohort Retention</span>
-            <span className="font-bold text-purple-400">2+ Visits</span>
+            <span className="font-bold text-amber-600">2+ Visits</span>
           </div>
         </div>
 
         {/* Registered Patrons */}
-        <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">Total Patrons</span>
+              <span className="text-[11px] font-semibold text-slate-500">Total Patrons</span>
               <div className="p-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20">
                 <Users className="w-3.5 h-3.5 text-blue-400" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white mt-2 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-2 tracking-tight">
               {loading ? '...' : summary.totalCustomers}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-500">
             <span>Across Venues</span>
             <span className="font-bold text-blue-400">{summary.totalBusinesses} venues</span>
           </div>
@@ -281,23 +281,23 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Main Multi-Metric Ingestion Chart */}
-      <div className="bg-slate-900/90 border border-slate-800 p-6 rounded-3xl space-y-4 shadow-xl">
+      <div className="bg-white border border-slate-200 p-6 rounded-3xl space-y-4 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-purple-400" />
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <BarChart2 className="w-4 h-4 text-amber-600" />
               Footfall Check-Ins & Digital Stamp Trajectory
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Monthly ingestion scaling across all tenant arenas, cafes, and salons.
             </p>
           </div>
 
-          <div className="flex items-center p-1 bg-slate-950 border border-slate-800 rounded-xl text-xs">
+          <div className="flex items-center p-1 bg-slate-50 border border-slate-200 rounded-xl text-xs">
             <button
               onClick={() => setChartView('visits_stamps')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                chartView === 'visits_stamps' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                chartView === 'visits_stamps' ? 'bg-amber-500 text-slate-950 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Visits & Stamps
@@ -305,7 +305,7 @@ export default function AdminAnalyticsPage() {
             <button
               onClick={() => setChartView('redemptions')}
               className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                chartView === 'redemptions' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                chartView === 'redemptions' ? 'bg-emerald-600 text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Voucher Burn Rate
@@ -402,14 +402,14 @@ export default function AdminAnalyticsPage() {
       {/* 2-Column: Industry Footfall Breakdown & Peak Hours Heatmap */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Industry Footfall Share */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-xl">
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-xl">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-purple-400" />
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Layers className="w-4 h-4 text-amber-600" />
                 Industry Vertical Footfall Share
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Check-in distribution across sports, cafes, and wellness verticals.
               </p>
             </div>
@@ -417,27 +417,27 @@ export default function AdminAnalyticsPage() {
 
           <div className="space-y-3.5 pt-2">
             {industryStats.map((ind: any) => (
-              <div key={ind.id} className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+              <div key={ind.id} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-white">{ind.name}</span>
-                    <span className="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-bold text-slate-900">{ind.name}</span>
+                    <span className="text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
                       {ind.businessCount} venues
                     </span>
                   </div>
-                  <span className="text-xs font-black text-purple-400">
+                  <span className="text-xs font-black text-amber-600">
                     {ind.percentage}% Share
                   </span>
                 </div>
 
-                <div className="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                   <div
                     className="bg-gradient-to-r from-purple-500 to-indigo-500 h-full rounded-full transition-all duration-500"
                     style={{ width: `${ind.percentage}%` }}
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
                   <span>{ind.visits} Check-ins · {ind.stamps} Stamps</span>
                   <span className="font-semibold text-emerald-400">
                     {ind.redemptions} Vouchers Burned
@@ -449,32 +449,32 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Peak Hours & Day of Week Footfall Heatmap */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-xl flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-xl flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-400" />
               Peak Activity Hours & Weekday Velocity
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Time slot distribution showing morning coffee rushes and weekend sports peaks.
             </p>
 
             <div className="mt-4 space-y-3">
               {timeSlots.map((slot: any, idx: number) => (
-                <div key={idx} className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-1.5">
+                <div key={idx} className="p-3 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">{slot.slot}</span>
+                    <span className="text-xs font-bold text-slate-900">{slot.slot}</span>
                     <span className="text-xs font-black text-amber-400">{slot.share}% Traffic</span>
                   </div>
-                  <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                     <div
                       className="bg-amber-400 h-full rounded-full"
                       style={{ width: `${slot.share}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                  <div className="flex items-center justify-between text-[10px] text-slate-500">
                     <span>{slot.visits} Active Check-Ins</span>
-                    <span className="text-slate-300 font-medium">{slot.focus}</span>
+                    <span className="text-slate-700 font-medium">{slot.focus}</span>
                   </div>
                 </div>
               ))}
@@ -482,13 +482,13 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Weekday quick pills */}
-          <div className="pt-3 border-t border-slate-800">
-            <span className="text-[11px] font-bold text-slate-400 block mb-2">Weekday Ingestion Volume:</span>
+          <div className="pt-3 border-t border-slate-200">
+            <span className="text-[11px] font-bold text-slate-500 block mb-2">Weekday Ingestion Volume:</span>
             <div className="grid grid-cols-7 gap-1.5 text-center">
               {weekdays.map((w: any) => (
-                <div key={w.day} className="p-1.5 rounded-xl bg-slate-950 border border-slate-800">
-                  <span className="text-[10px] text-slate-400 block font-bold">{w.day}</span>
-                  <span className={`text-xs font-black block mt-0.5 ${w.visits >= 5 ? 'text-emerald-400' : 'text-slate-200'}`}>
+                <div key={w.day} className="p-1.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block font-bold">{w.day}</span>
+                  <span className={`text-xs font-black block mt-0.5 ${w.visits >= 5 ? 'text-emerald-400' : 'text-slate-800'}`}>
                     {w.visits}
                   </span>
                 </div>
@@ -499,13 +499,13 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Loyalty Conversion Funnel */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-xl">
         <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-emerald-400" />
             Customer Loyalty & Retention Funnel
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Macro conversion from patron registration to verified milestone reward burning.
           </p>
         </div>
@@ -514,19 +514,19 @@ export default function AdminAnalyticsPage() {
           {funnel.map((step: any, idx: number) => (
             <div
               key={idx}
-              className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 relative overflow-hidden flex flex-col justify-between"
+              className="p-4 rounded-2xl bg-slate-50 border border-slate-200 relative overflow-hidden flex flex-col justify-between"
             >
               <div>
                 <span className="text-[10px] font-black text-slate-500 uppercase">
                   Stage 0{idx + 1}
                 </span>
-                <p className="text-xs font-bold text-white mt-1 leading-snug">
+                <p className="text-xs font-bold text-slate-900 mt-1 leading-snug">
                   {step.stage}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-800 flex items-baseline justify-between">
-                <span className="text-xl font-black text-white">
+              <div className="mt-4 pt-3 border-t border-slate-200 flex items-baseline justify-between">
+                <span className="text-xl font-black text-slate-900">
                   {step.count}
                 </span>
                 <span
@@ -542,28 +542,28 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Top Loyal Patrons Leaderboard across Platform */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-xl p-6 space-y-4">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-purple-400" />
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Award className="w-4 h-4 text-amber-600" />
               Top Active Platform Patrons Leaderboard
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Highest-frequency loyalty patrons across all venues and industries.
             </p>
           </div>
           <Link
             href={`${ADMIN_ROUTE_PREFIX}/users`}
-            className="text-xs text-purple-400 hover:text-purple-300 font-semibold flex items-center gap-1"
+            className="text-xs text-amber-600 hover:text-amber-700 font-semibold flex items-center gap-1"
           >
             All Users <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-800">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200">
           <table className="w-full min-w-[700px] text-left text-xs">
-            <thead className="bg-slate-950 text-slate-400 uppercase font-semibold text-[10px] border-b border-slate-800">
+            <thead className="bg-slate-50 text-slate-500 uppercase font-semibold text-[10px] border-b border-slate-200">
               <tr>
                 <th className="px-5 py-3.5">Patron</th>
                 <th className="px-4 py-3.5">Phone / Contact</th>
@@ -573,24 +573,24 @@ export default function AdminAnalyticsPage() {
                 <th className="px-4 py-3.5 text-right">Favorite Home Turf</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800 font-sans">
+            <tbody className="divide-y divide-slate-100 font-sans">
               {topLoyalCustomers.map((c, i) => (
-                <tr key={c.id || i} className="hover:bg-slate-800/40 transition">
+                <tr key={c.id || i} className="hover:bg-slate-100/40 transition">
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center justify-center font-bold text-[10px]">
+                      <div className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center font-bold text-[10px]">
                         #{i + 1}
                       </div>
                       <div>
-                        <p className="font-bold text-white text-xs">{c.name}</p>
-                        <p className="text-[10px] text-slate-400">{c.email}</p>
+                        <p className="font-bold text-slate-900 text-xs">{c.name}</p>
+                        <p className="text-[10px] text-slate-500">{c.email}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5 text-slate-300 font-mono text-[11px]">
+                  <td className="px-4 py-3.5 text-slate-700 font-mono text-[11px]">
                     {c.phone}
                   </td>
-                  <td className="px-4 py-3.5 font-bold text-white">
+                  <td className="px-4 py-3.5 font-bold text-slate-900">
                     {c.totalVisits} visits
                   </td>
                   <td className="px-4 py-3.5 font-bold text-teal-400">
@@ -600,7 +600,7 @@ export default function AdminAnalyticsPage() {
                     {c.redemptionsCount} redeemed
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <span className="inline-block px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold">
+                    <span className="inline-block px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-[11px] font-semibold">
                       {c.favoriteVenue}
                     </span>
                   </td>

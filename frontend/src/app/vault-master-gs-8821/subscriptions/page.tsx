@@ -144,7 +144,7 @@ export default function AdminSubscriptionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Subscriptions & Billing Economics
             </h1>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
@@ -152,7 +152,7 @@ export default function AdminSubscriptionsPage() {
               20% Annual Discount Engine
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Detailed recurring revenue metrics, annual billing adoption analysis, and merchant subscriber accounts.
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function AdminSubscriptionsPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportCsv}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition border border-slate-700 shadow-sm flex items-center gap-1.5 text-xs font-semibold"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-slate-900 transition border border-slate-200 shadow-sm flex items-center gap-1.5 text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5 text-emerald-400" />
             <span className="hidden sm:inline">Export Subscribers CSV</span>
@@ -168,14 +168,14 @@ export default function AdminSubscriptionsPage() {
           <button
             onClick={loadData}
             title="Refresh Subscription Data"
-            className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700 shadow-sm flex items-center gap-1.5 text-xs font-medium"
+            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition border border-slate-200 shadow-sm flex items-center gap-1.5 text-xs font-medium"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-purple-400' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-amber-600' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
           <Link
             href={`${ADMIN_ROUTE_PREFIX}/businesses`}
-            className="bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5"
+            className="bg-amber-500 text-slate-950 hover:bg-purple-700 text-slate-900 font-semibold text-xs px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5"
           >
             <Building2 className="w-3.5 h-3.5" />
             Tenants Directory
@@ -185,43 +185,43 @@ export default function AdminSubscriptionsPage() {
 
       {/* Top 5 Precision KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">Monthly Recurring (MRR)</span>
+              <span className="text-[11px] font-semibold text-slate-500">Monthly Recurring (MRR)</span>
               <div className="p-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
                 <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white mt-2 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-2 tracking-tight">
               {loading ? '...' : `₹${summary.totalMRR.toLocaleString()}`}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500">
             <span>Annual Run-Rate</span>
             <span className="font-bold text-emerald-400">₹{summary.totalARR.toLocaleString()}</span>
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">Active Subscribers</span>
-              <div className="p-1.5 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                <CreditCard className="w-3.5 h-3.5 text-purple-400" />
+              <span className="text-[11px] font-semibold text-slate-500">Active Subscribers</span>
+              <div className="p-1.5 rounded-xl bg-amber-50 border border-amber-200">
+                <CreditCard className="w-3.5 h-3.5 text-amber-600" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white mt-2 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-2 tracking-tight">
               {loading ? '...' : summary.activeSubscribers}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500">
             <span>Paid Tenants</span>
-            <span className="font-bold text-purple-400">{summary.totalSubscribers} total</span>
+            <span className="font-bold text-amber-600">{summary.totalSubscribers} total</span>
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-emerald-500/30 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-emerald-950/20">
+        <div className="bg-white border border-emerald-500/30 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-emerald-950/20">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold text-emerald-300">Annual Adoption Rate</span>
@@ -233,13 +233,13 @@ export default function AdminSubscriptionsPage() {
               {loading ? '...' : `${summary.annualAdoptionRate}%`}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500">
             <span>Chose 20% OFF</span>
             <span className="font-bold text-emerald-400">{summary.annualSubscribers} of {summary.activeSubscribers} venues</span>
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-amber-500/30 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-amber-950/20">
+        <div className="bg-white border border-amber-500/30 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-amber-950/20">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold text-amber-300">Annual Savings Given</span>
@@ -251,25 +251,25 @@ export default function AdminSubscriptionsPage() {
               {loading ? '...' : `₹${summary.totalAnnualSavingsGranted.toLocaleString()}`}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500">
             <span>20% Discount Given</span>
             <span className="font-bold text-amber-400">Rewarded upfront</span>
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
+        <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">Avg Revenue / Account</span>
+              <span className="text-[11px] font-semibold text-slate-500">Avg Revenue / Account</span>
               <div className="p-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20">
                 <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black text-white mt-2 tracking-tight">
+            <div className="text-xl sm:text-2xl font-black text-slate-900 mt-2 tracking-tight">
               {loading ? '...' : `₹${summary.arpu.toLocaleString()}`}
             </div>
           </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+          <div className="mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500">
             <span>Blended ARPU</span>
             <span className="font-bold text-blue-400">Per subscriber</span>
           </div>
@@ -278,19 +278,19 @@ export default function AdminSubscriptionsPage() {
 
       {/* Cadence Revenue Trend & Plan Tier Allocation */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-slate-900/90 border border-slate-800 p-6 rounded-3xl space-y-4 shadow-xl">
+        <div className="lg:col-span-2 bg-white border border-slate-200 p-6 rounded-3xl space-y-4 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />
                 MRR Ingestion by Billing Cadence
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Comparison of revenue velocity from Annual (20% Off) vs Monthly subscribers.
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs">
-              <span className="flex items-center gap-1.5 text-purple-400 font-semibold">
+              <span className="flex items-center gap-1.5 text-amber-600 font-semibold">
                 <span className="w-2.5 h-2.5 rounded-full bg-purple-500" /> Annual 20% Off
               </span>
               <span className="flex items-center gap-1.5 text-blue-400 font-semibold">
@@ -361,13 +361,13 @@ export default function AdminSubscriptionsPage() {
           </div>
         </div>
 
-        <div className="bg-slate-900/90 border border-slate-800 p-6 rounded-3xl space-y-4 shadow-xl flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 p-6 rounded-3xl space-y-4 shadow-xl flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-purple-400" />
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Layers className="w-4 h-4 text-amber-600" />
               SaaS Pricing Tier Distribution
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Active subscriber allocation across SaaS pricing tiers.
             </p>
 
@@ -376,27 +376,27 @@ export default function AdminSubscriptionsPage() {
                 const totalActive = summary.activeSubscribers || 1;
                 const percent = Math.round((p.subscribersCount / totalActive) * 100);
                 return (
-                  <div key={p.id} className="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+                  <div key={p.id} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-xs font-bold text-white">{p.name} Tier</span>
-                        <span className="text-[10px] text-slate-400 ml-2">
+                        <span className="text-xs font-bold text-slate-900">{p.name} Tier</span>
+                        <span className="text-[10px] text-slate-500 ml-2">
                           (₹{p.price}/mo std · ₹{p.annualPrice}/mo ann)
                         </span>
                       </div>
-                      <span className="text-xs font-black text-purple-300">
+                      <span className="text-xs font-black text-amber-700">
                         {p.subscribersCount} venues
                       </span>
                     </div>
 
-                    <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                       <div
                         className="bg-purple-500 h-full rounded-full transition-all duration-500"
                         style={{ width: `${percent}%` }}
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="flex items-center justify-between text-[10px] text-slate-500">
                       <span>{p.annualCount} Annual · {p.monthlyCount} Monthly</span>
                       <span className="font-semibold text-emerald-400">
                         ₹{p.mrrContribution.toLocaleString()}/mo MRR
@@ -408,33 +408,33 @@ export default function AdminSubscriptionsPage() {
             </div>
           </div>
 
-          <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-[11px] text-purple-300 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-purple-400 shrink-0" />
+          <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-700 flex items-center gap-2">
+            <Zap className="w-4 h-4 text-amber-600 shrink-0" />
             <span>Growth Tier is the most popular choice among venues.</span>
           </div>
         </div>
       </div>
 
       {/* Detailed Subscribers Directory Table - With Non-wrapping columns */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-xl space-y-4 p-6">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl space-y-4 p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Users className="w-4 h-4 text-emerald-400" />
               Tenant Subscribers Directory & Discount Analysis
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Live roster showing which merchants chose the Annual 20% OFF option vs Standard Monthly.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-950 border border-slate-800 rounded-2xl">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-50 border border-slate-200 rounded-2xl">
             <button
               onClick={() => setCadenceFilter('ALL')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                 cadenceFilter === 'ALL'
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-amber-500 text-slate-950 text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               All ({subscribers.length})
@@ -443,8 +443,8 @@ export default function AdminSubscriptionsPage() {
               onClick={() => setCadenceFilter('ANNUAL')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1 ${
                 cadenceFilter === 'ANNUAL'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-emerald-400 hover:text-white'
+                  ? 'bg-emerald-600 text-slate-900 shadow-sm'
+                  : 'text-emerald-400 hover:text-slate-900'
               }`}
             >
               <Sparkles className="w-3 h-3" />
@@ -454,8 +454,8 @@ export default function AdminSubscriptionsPage() {
               onClick={() => setCadenceFilter('MONTHLY')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                 cadenceFilter === 'MONTHLY'
-                  ? 'bg-slate-700 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-slate-700 text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Monthly Standard ({summary.monthlySubscribers})
@@ -464,8 +464,8 @@ export default function AdminSubscriptionsPage() {
               onClick={() => setCadenceFilter('TRIAL')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                 cadenceFilter === 'TRIAL'
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-amber-400 hover:text-white'
+                  ? 'bg-amber-600 text-slate-900 shadow-sm'
+                  : 'text-amber-400 hover:text-slate-900'
               }`}
             >
               Trial ({summary.trialSubscribers})
@@ -475,20 +475,20 @@ export default function AdminSubscriptionsPage() {
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search subscriber by business name, owner, city, or plan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
           />
         </div>
 
         {/* Subscribers Table with min-width to prevent word cutting */}
-        <div className="overflow-x-auto rounded-2xl border border-slate-800">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200">
           <table className="w-full min-w-[1050px] text-left text-xs">
-            <thead className="bg-slate-950 text-slate-400 uppercase font-semibold text-[10px] border-b border-slate-800">
+            <thead className="bg-slate-50 text-slate-500 uppercase font-semibold text-[10px] border-b border-slate-200">
               <tr>
                 <th className="px-5 py-3.5 min-w-[200px] whitespace-nowrap">Business Venue</th>
                 <th className="px-4 py-3.5 min-w-[120px] whitespace-nowrap">Pricing Tier</th>
@@ -500,7 +500,7 @@ export default function AdminSubscriptionsPage() {
                 <th className="px-4 py-3.5 min-w-[100px] text-right whitespace-nowrap">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-slate-100">
               {filteredSubscribers.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-8 text-center text-slate-500">
@@ -509,21 +509,21 @@ export default function AdminSubscriptionsPage() {
                 </tr>
               ) : (
                 filteredSubscribers.map((sub) => (
-                  <tr key={sub.id} className="hover:bg-slate-800/40 transition">
+                  <tr key={sub.id} className="hover:bg-slate-100/40 transition">
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div>
-                        <p className="font-bold text-white text-xs">{sub.businessName}</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="font-bold text-slate-900 text-xs">{sub.businessName}</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
                           {sub.businessOwner} · {sub.businessCity}
                         </p>
-                        <span className="text-[10px] text-purple-400 font-medium">
+                        <span className="text-[10px] text-amber-600 font-medium">
                           {sub.industry}
                         </span>
                       </div>
                     </td>
 
                     <td className="px-4 py-4 whitespace-nowrap">
-                      <span className="font-semibold text-white px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 inline-block text-[11px]">
+                      <span className="font-semibold text-slate-900 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 inline-block text-[11px]">
                         {sub.planName}
                       </span>
                     </td>
@@ -540,7 +540,7 @@ export default function AdminSubscriptionsPage() {
                           14-DAY TRIAL
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-medium">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-medium">
                           Monthly Standard
                         </span>
                       )}
@@ -562,7 +562,7 @@ export default function AdminSubscriptionsPage() {
                           </span>
                         </div>
                       ) : (
-                        <span className="text-sm font-bold text-white">
+                        <span className="text-sm font-bold text-slate-900">
                           ₹{sub.effectiveMonthlyPrice}/mo
                         </span>
                       )}
@@ -571,7 +571,7 @@ export default function AdminSubscriptionsPage() {
                     <td className="px-4 py-4 whitespace-nowrap">
                       {sub.isAnnual ? (
                         <div>
-                          <p className="font-bold text-white">
+                          <p className="font-bold text-slate-900">
                             ₹{sub.billedAmount.toLocaleString()}/yr
                           </p>
                           <span className="inline-block mt-0.5 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-400 font-bold text-[10px]">
@@ -580,7 +580,7 @@ export default function AdminSubscriptionsPage() {
                         </div>
                       ) : (
                         <div>
-                          <p className="font-medium text-slate-300">
+                          <p className="font-medium text-slate-700">
                             ₹{(sub.effectiveMonthlyPrice * 12).toLocaleString()}/yr equiv
                           </p>
                           <span className="text-[10px] text-slate-500">No discount applied</span>
@@ -588,7 +588,7 @@ export default function AdminSubscriptionsPage() {
                       )}
                     </td>
 
-                    <td className="px-4 py-4 whitespace-nowrap text-slate-300">
+                    <td className="px-4 py-4 whitespace-nowrap text-slate-700">
                       <div>
                         <p className="font-medium">
                           {sub.currentPeriodEnd ? new Date(sub.currentPeriodEnd).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : 'Ongoing'}
@@ -597,7 +597,7 @@ export default function AdminSubscriptionsPage() {
                       </div>
                     </td>
 
-                    <td className="px-4 py-4 text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                    <td className="px-4 py-4 text-slate-500 font-mono text-[11px] whitespace-nowrap">
                       {sub.paymentMethod}
                     </td>
 
