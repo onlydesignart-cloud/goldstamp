@@ -647,12 +647,16 @@ export const CustomerApi = {
       let rewardId: string | null = null;
       let campaignName = 'Loyalty Pass';
       let bannerImage: string | undefined;
+      let cooldownMinutes = 1440; // Default: 1 Stamp Per Day
 
       if (bizRes.ok) {
         const bRows = await bizRes.json();
         if (Array.isArray(bRows) && bRows.length > 0) {
           const b = bRows[0];
           businessName = b.name;
+          if (typeof b.cooldownMinutes === 'number') {
+            cooldownMinutes = b.cooldownMinutes;
+          }
           const matchedCamp = (b.campaigns || []).find((c: any) => c.id === targetCampId) || b.campaigns?.[0];
           if (matchedCamp) {
             targetCampId = matchedCamp.id;
@@ -662,6 +666,49 @@ export const CustomerApi = {
             targetStamps = Number(rule?.conditionValue) || 5;
             rewardTitle = matchedCamp.rewards?.[0]?.title || rule?.rewardValue || 'Milestone Reward';
             rewardId = matchedCamp.rewards?.[0]?.id || null;
+          }
+        }
+      }
+
+      // 3.5 Strict Anti-Fraud Lock: 1 Stamp Per Day / Cooldown Check
+      if (cooldownMinutes > 0) {
+        const lastVisitRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/Visit?userId=eq.${encodeURIComponent(currentCustomer.id)}&businessId=eq.${encodeURIComponent(targetBizId)}&order=createdAt.desc&limit=1`,
+          {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+            },
+          }
+        );
+        if (lastVisitRes.ok) {
+          const lastRows = await lastVisitRes.json();
+          if (Array.isArray(lastRows) && lastRows.length > 0) {
+            let rawDate = String(lastRows[0].createdAt || '').trim();
+            if (rawDate && !rawDate.endsWith('Z') && !/[+-]\d{2}(:\d{2})?$/.test(rawDate)) {
+              rawDate += 'Z';
+            }
+            const lastVisitMs = new Date(rawDate).getTime();
+            if (!isNaN(lastVisitMs)) {
+              const elapsedMs = Date.now() - lastVisitMs;
+              const sameCalendarDay = new Date(lastVisitMs).toDateString() === new Date().toDateString();
+
+              if (cooldownMinutes >= 1440 && (sameCalendarDay || elapsedMs < 24 * 60 * 60 * 1000)) {
+                return {
+                  success: false,
+                  message: `Today's stamp already collected at ${businessName}! Come back tomorrow on your next visit.`,
+                };
+              }
+
+              const cooldownMs = cooldownMinutes * 60 * 1000;
+              if (elapsedMs < cooldownMs) {
+                const remainingMins = Math.ceil((cooldownMs - elapsedMs) / (60 * 1000));
+                return {
+                  success: false,
+                  message: `Please wait ${remainingMins} minute(s) before collecting another stamp at ${businessName}.`,
+                };
+              }
+            }
           }
         }
       }

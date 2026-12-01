@@ -1113,7 +1113,46 @@ export const api = {
   },
 
   updateBusiness: async (id: string, data: any): Promise<ApiResponse<any>> => {
-    return asyncWrap(() => mockStore.updateBusiness(id, data), 'Business updated');
+    return asyncWrap(async () => {
+      if (typeof window !== 'undefined') {
+        try {
+          const supabase = createClient();
+          const updatePayload: Record<string, any> = {
+            updatedAt: new Date().toISOString(),
+          };
+          if (data.cooldownMinutes !== undefined) updatePayload.cooldownMinutes = Number(data.cooldownMinutes);
+          if (data.phone !== undefined) updatePayload.phone = data.phone;
+          if (data.name !== undefined) updatePayload.name = data.name;
+          if (data.city !== undefined) updatePayload.city = data.city;
+          if (data.address !== undefined) updatePayload.address = data.address;
+          if (data.logo !== undefined) updatePayload.logo = data.logo;
+          if (data.coverImage !== undefined) updatePayload.coverImage = data.coverImage;
+          if (data.description !== undefined) updatePayload.description = data.description;
+
+          const { data: updatedBiz, error } = await supabase
+            .from('Business')
+            .update(updatePayload)
+            .eq('id', id)
+            .select('*')
+            .maybeSingle();
+
+          if (!error && updatedBiz) {
+            try {
+              const stored = localStorage.getItem('goldstamp_merchant_business');
+              const parsed = stored ? safeJsonParse<any>(stored, {}) : {};
+              localStorage.setItem(
+                'goldstamp_merchant_business',
+                JSON.stringify({ ...parsed, ...updatedBiz, settings: data.settings || parsed?.settings })
+              );
+            } catch {}
+            return { ...updatedBiz, settings: data.settings };
+          }
+        } catch (err) {
+          console.warn('Supabase updateBusiness note:', err);
+        }
+      }
+      return mockStore.updateBusiness(id, data);
+    }, 'Business settings saved');
   },
 
   getBranches: async (businessId: string): Promise<ApiResponse<any>> => {
@@ -1878,13 +1917,10 @@ export const api = {
               throw new Error('EXPIRED_TOKEN: This counter QR code has expired. Please scan the current fresh QR code from the counter.');
             }
 
-            // B. Atomically Burn the Token in Supabase immediately!
-            await supabase.from('QRCode').update({ isUsed: true }).eq('id', qrRecord.id);
-
             const bizId = qrRecord.businessId;
             let bizName = 'Local Venue';
             let bizSlug = 'venue';
-            let cooldownMinutes = 0;
+            let cooldownMinutes = 1440; // Default: 1 Stamp Per Day
             if (bizId) {
               try {
                 const { data: bData } = await supabase.from('Business').select('id, name, slug, cooldownMinutes').eq('id', bizId).maybeSingle();
@@ -1898,7 +1934,7 @@ export const api = {
               } catch {}
             }
 
-            // Anti-Fraud 3: Anti-Cheat Cooldown Enforcement (Prevents multiple scans in quick succession)
+            // Anti-Fraud 3: Strict 1 Stamp Per Day / Cooldown Enforcement (BEFORE burning QR)
             if (cooldownMinutes > 0 && activeCustId) {
               try {
                 const { data: recentVisits } = await supabase
@@ -1912,18 +1948,31 @@ export const api = {
                 if (recentVisits && recentVisits.length > 0) {
                   const lastVisitMs = parseUtcDate(recentVisits[0].createdAt);
                   const elapsedMs = Date.now() - lastVisitMs;
+                  const sameCalendarDay = new Date(lastVisitMs).toDateString() === new Date().toDateString();
+
+                  if (cooldownMinutes >= 1440 && (sameCalendarDay || elapsedMs < 24 * 60 * 60 * 1000)) {
+                    throw new Error(
+                      `DAILY_LIMIT_REACHED: You have already collected today's stamp at ${bizName}! Please come back tomorrow on your next visit.`
+                    );
+                  }
+
                   const cooldownMs = cooldownMinutes * 60 * 1000;
                   if (lastVisitMs > 0 && elapsedMs < cooldownMs) {
                     const remainingMins = Math.ceil((cooldownMs - elapsedMs) / (60 * 1000));
                     throw new Error(
-                      `COOLDOWN_ACTIVE: You have already checked in recently. Cooldown protects against duplicate stamp fraud. Please wait ${remainingMins} minute(s) before collecting another stamp.`
+                      `COOLDOWN_ACTIVE: You have already checked in recently. Please wait ${remainingMins} minute(s) before collecting another stamp.`
                     );
                   }
                 }
               } catch (cdErr: any) {
-                if (cdErr.message?.startsWith('COOLDOWN_ACTIVE')) throw cdErr;
+                if (cdErr.message?.startsWith('COOLDOWN_ACTIVE') || cdErr.message?.startsWith('DAILY_LIMIT_REACHED')) {
+                  throw cdErr;
+                }
               }
             }
+
+            // B. Atomically Burn the Token in Supabase immediately!
+            await supabase.from('QRCode').update({ isUsed: true }).eq('id', qrRecord.id);
 
             // C. Ensure Customer User exists in Supabase DB (prevent FK violation)
             const { data: dbUser } = await supabase.from('User').select('id, name, email, phone').eq('id', activeCustId).maybeSingle();

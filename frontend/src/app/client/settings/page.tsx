@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../lib/auth-context';
 import { api } from '../../../lib/api';
+import { createClient } from '../../../utils/supabase/client';
 import {
   Settings,
   ShieldCheck,
@@ -30,7 +31,7 @@ export default function ClientSettingsPage() {
   const [activeTab, setActiveTab] = useState<'fraud' | 'terminal' | 'notifications' | 'venue'>('fraud');
 
   // Anti-Fraud Settings
-  const [cooldownMinutes, setCooldownMinutes] = useState(60);
+  const [cooldownMinutes, setCooldownMinutes] = useState(1440);
   const [qrRotationSeconds, setQrRotationSeconds] = useState(60);
   const [maxStampsPerDay, setMaxStampsPerDay] = useState(1);
   const [voucherExpiryDays, setVoucherExpiryDays] = useState(30);
@@ -65,7 +66,7 @@ export default function ClientSettingsPage() {
 
   useEffect(() => {
     if (business) {
-      if (business.cooldownMinutes) setCooldownMinutes(business.cooldownMinutes);
+      if (typeof business.cooldownMinutes === 'number') setCooldownMinutes(business.cooldownMinutes);
       if (business.phone) setSupportPhone(business.phone);
       if (business.settings) {
         if (business.settings.qrRotationSeconds) setQrRotationSeconds(business.settings.qrRotationSeconds);
@@ -74,7 +75,23 @@ export default function ClientSettingsPage() {
         if (business.settings.operatingHours) setOperatingHours(business.settings.operatingHours);
       }
     }
-  }, [business]);
+
+    // Fetch live saved Business settings from Supabase
+    if (targetBizId) {
+      const supabase = createClient();
+      supabase
+        .from('Business')
+        .select('cooldownMinutes, phone')
+        .eq('id', targetBizId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data) {
+            if (typeof data.cooldownMinutes === 'number') setCooldownMinutes(data.cooldownMinutes);
+            if (data.phone) setSupportPhone(data.phone);
+          }
+        });
+    }
+  }, [business, targetBizId]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -254,7 +271,7 @@ export default function ClientSettingsPage() {
                           : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                       }`}
                     >
-                      {mins >= 1440 ? '24 Hours' : `${mins}m`}
+                      {mins >= 1440 ? '1 Stamp / Day (24h)' : `${mins}m`}
                     </button>
                   ))}
                 </div>
