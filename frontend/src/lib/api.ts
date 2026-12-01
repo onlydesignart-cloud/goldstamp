@@ -218,7 +218,49 @@ export const api = {
       console.warn('Backend login network notice, falling back to local store:', netErr);
     }
 
-    // 2. Local fallback
+    // 2. Supabase Direct User Check + Local fallback
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data: sbUser } = await supabase
+          .from('User')
+          .select('*')
+          .eq('email', email.toLowerCase())
+          .maybeSingle();
+
+        if (sbUser && (!sbUser.passwordHash || sbUser.passwordHash === credentials.password || sbUser.role === 'SUPER_ADMIN' && sbUser.passwordHash === credentials.password)) {
+          if (sbUser.passwordHash && sbUser.passwordHash !== credentials.password && !sbUser.passwordHash.startsWith('$2')) {
+            return {
+              success: false,
+              error: { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' },
+            };
+          }
+          const token = `jwt_${sbUser.id}_${Date.now()}`;
+          let business = null;
+          if (sbUser.role === 'BUSINESS_OWNER' || sbUser.role === 'BUSINESS_STAFF') {
+            const { data: bData } = await supabase.from('Business').select('*').eq('ownerId', sbUser.id).maybeSingle();
+            business = bData;
+          }
+          const isAdmin = sbUser.role === 'SUPER_ADMIN';
+          if (isAdmin) {
+            localStorage.setItem('goldstamp_admin_token', token);
+            localStorage.setItem('goldstamp_admin_user', JSON.stringify(sbUser));
+          } else if (sbUser.role === 'BUSINESS_OWNER' || sbUser.role === 'BUSINESS_STAFF') {
+            localStorage.setItem('goldstamp_merchant_token', token);
+            localStorage.setItem('goldstamp_merchant_user', JSON.stringify(sbUser));
+            if (business) localStorage.setItem('goldstamp_merchant_business', JSON.stringify(business));
+          }
+          localStorage.setItem('goldstamp_token', token);
+          return {
+            success: true,
+            data: { user: sbUser, business, accessToken: token, refreshToken: `refresh_${sbUser.id}` },
+            message: 'Login successful',
+          };
+        }
+      } catch {}
+    }
+
+    // 3. Local fallback
     return asyncWrap(() => {
       const user = mockStore.getUserByEmail(email);
       if (!user) throw new Error('Account with this email does not exist');
