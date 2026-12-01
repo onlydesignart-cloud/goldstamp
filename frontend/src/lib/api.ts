@@ -2883,12 +2883,13 @@ export const api = {
     if (typeof window !== 'undefined') {
       try {
         const supabase = createClient();
-        const [bizRes, usrRes, visRes, stRes, redRes] = await Promise.all([
-          supabase.from('Business').select('id, status'),
-          supabase.from('User').select('id, role'),
-          supabase.from('Visit').select('id, createdAt').order('createdAt', { ascending: false }).limit(500),
-          supabase.from('StampTransaction').select('id, stamps'),
-          supabase.from('RewardRedemption').select('id, status'),
+        const [bizRes, usrRes, visRes, stRes, redRes, rewRes] = await Promise.all([
+          supabase.from('Business').select('*, owner:User(id, name, email, phone), industry:Industry(name)'),
+          supabase.from('User').select('id, name, email, phone, role, createdAt'),
+          supabase.from('Visit').select('*, user:User(name), business:Business(name)').order('createdAt', { ascending: false }).limit(500),
+          supabase.from('StampTransaction').select('id, stamps, businessId'),
+          supabase.from('RewardRedemption').select('id, status, businessId'),
+          supabase.from('Reward').select('id'),
         ]);
 
         const businesses = bizRes.data || [];
@@ -2896,19 +2897,78 @@ export const api = {
         const visits = visRes.data || [];
         const stamps = stRes.data || [];
         const redemptions = redRes.data || [];
+        const rewards = rewRes.data || [];
+
+        const activeBusinesses = businesses.filter((b: any) => b.status === 'ACTIVE').length;
+        const pendingList = businesses.filter((b: any) => b.status === 'PENDING');
+        const totalCustomers = users.filter((u: any) => u.role === 'CUSTOMER').length;
+        const totalStamps = stamps.reduce((s: number, t: any) => s + (Number(t.stamps) || 1), 0);
+
+        const growthData = Array.from({ length: 7 }).map((_, idx) => {
+          const d = new Date();
+          d.setDate(d.getDate() - (6 - idx));
+          const key = d.toISOString().split('T')[0];
+          const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const dayVisits = visits.filter((v: any) => (v.createdAt || '').startsWith(key)).length;
+          const dayUsers = users.filter((u: any) => (u.createdAt || '').startsWith(key)).length;
+          return {
+            date: label,
+            visits: dayVisits,
+            stamps: dayVisits,
+            users: dayUsers,
+            customers: dayUsers,
+            revenue: activeBusinesses * 999,
+          };
+        });
+
+        const topVenues = businesses.map((b: any) => {
+          const bVisits = visits.filter((v: any) => v.businessId === b.id).length;
+          const bStamps = stamps.filter((s: any) => s.businessId === b.id).reduce((sum: number, s: any) => sum + (Number(s.stamps) || 1), 0);
+          return {
+            id: b.id,
+            name: b.name,
+            city: b.city || 'India',
+            industry: b.industry?.name || 'Local Venue',
+            status: b.status,
+            visits: bVisits,
+            stamps: bStamps,
+          };
+        }).sort((a: any, b: any) => b.visits - a.visits).slice(0, 5);
+
+        const recentActivities = visits.slice(0, 8).map((v: any) => ({
+          id: v.id,
+          type: 'VISIT',
+          title: `${v.user?.name || 'Customer'} checked in`,
+          subtitle: v.business?.name || 'Venue',
+          timestamp: v.createdAt,
+        }));
+
+        const summary = {
+          totalBusinesses: businesses.length,
+          activeBusinesses,
+          pendingBusinesses: pendingList.length,
+          totalCustomers,
+          totalUsers: users.length,
+          totalVisits: visits.length,
+          totalStamps,
+          totalRewards: rewards.length,
+          totalRedemptions: redemptions.length,
+          redeemedCount: redemptions.filter((r: any) => r.status === 'REDEEMED').length,
+          mrr: activeBusinesses * 999,
+          arr: activeBusinesses * 999 * 12,
+          activeSubscriptions: activeBusinesses,
+        };
 
         return {
           success: true,
           data: {
-            totalBusinesses: businesses.length,
-            activeBusinesses: businesses.filter((b: any) => b.status === 'ACTIVE').length,
-            totalUsers: users.length,
-            totalCustomers: users.filter((u: any) => u.role === 'CUSTOMER').length,
-            totalMerchants: users.filter((u: any) => u.role === 'BUSINESS_OWNER').length,
-            totalVisits: visits.length,
-            totalStamps: stamps.reduce((s: number, t: any) => s + (Number(t.stamps) || 1), 0),
-            totalRedemptions: redemptions.length,
-            redeemedCount: redemptions.filter((r: any) => r.status === 'REDEEMED').length,
+            ...summary,
+            summary,
+            growthData,
+            topVenues,
+            recentActivities,
+            pendingList,
+            businesses,
           },
         };
       } catch (e) {
