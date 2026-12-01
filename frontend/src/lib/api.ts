@@ -2880,44 +2880,209 @@ export const api = {
   },
 
   getAdminAnalytics: async (): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const [bizRes, usrRes, visRes, stRes, redRes] = await Promise.all([
+          supabase.from('Business').select('id, status'),
+          supabase.from('User').select('id, role'),
+          supabase.from('Visit').select('id, createdAt').order('createdAt', { ascending: false }).limit(500),
+          supabase.from('StampTransaction').select('id, stamps'),
+          supabase.from('RewardRedemption').select('id, status'),
+        ]);
+
+        const businesses = bizRes.data || [];
+        const users = usrRes.data || [];
+        const visits = visRes.data || [];
+        const stamps = stRes.data || [];
+        const redemptions = redRes.data || [];
+
+        return {
+          success: true,
+          data: {
+            totalBusinesses: businesses.length,
+            activeBusinesses: businesses.filter((b: any) => b.status === 'ACTIVE').length,
+            totalUsers: users.length,
+            totalCustomers: users.filter((u: any) => u.role === 'CUSTOMER').length,
+            totalMerchants: users.filter((u: any) => u.role === 'BUSINESS_OWNER').length,
+            totalVisits: visits.length,
+            totalStamps: stamps.reduce((s: number, t: any) => s + (Number(t.stamps) || 1), 0),
+            totalRedemptions: redemptions.length,
+            redeemedCount: redemptions.filter((r: any) => r.status === 'REDEEMED').length,
+          },
+        };
+      } catch (e) {
+        console.warn('Supabase getAdminAnalytics note:', e);
+      }
+    }
     return asyncWrap(() => mockStore.getAdminDashboard());
   },
 
   getAdminPlatformAnalytics: async (): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const [bizRes, usrRes, visRes, redRes] = await Promise.all([
+          supabase.from('Business').select('id, name, status, createdAt'),
+          supabase.from('User').select('id, role, createdAt'),
+          supabase.from('Visit').select('id, createdAt').order('createdAt', { ascending: false }).limit(500),
+          supabase.from('RewardRedemption').select('id, status, claimedAt'),
+        ]);
+
+        const businesses = bizRes.data || [];
+        const users = usrRes.data || [];
+        const visits = visRes.data || [];
+        const redemptions = redRes.data || [];
+
+        const days = Array.from({ length: 7 }).map((_, idx) => {
+          const d = new Date();
+          d.setDate(d.getDate() - (6 - idx));
+          const key = d.toISOString().split('T')[0];
+          const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const count = visits.filter((v: any) => (v.createdAt || '').startsWith(key)).length;
+          return { date: label, visits: count };
+        });
+
+        return {
+          success: true,
+          data: {
+            summary: {
+              totalBusinesses: businesses.length,
+              totalCustomers: users.filter((u: any) => u.role === 'CUSTOMER').length,
+              totalVisits: visits.length,
+              totalRedemptions: redemptions.length,
+            },
+            visitsOverTime: days,
+          },
+        };
+      } catch (e) {
+        console.warn('Supabase getAdminPlatformAnalytics note:', e);
+      }
+    }
     return asyncWrap(() => mockStore.getAdminPlatformAnalytics());
   },
 
   // --- Platform Admin ---
   getAdminBusinesses: async (query: string = ''): Promise<ApiResponse<any>> => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/businesses${query ? `?search=${encodeURIComponent(query)}` : ''}`);
-      const json = await res.json();
-      if (res.ok && json.success && json.data) {
-        json.data.forEach((b: any) => mockStore.syncBusiness(b));
-        return {
-          success: true,
-          data: json.data,
-        };
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const params = new URLSearchParams(query);
+        const statusFilter = params.get('status') || '';
+        const search = (params.get('search') || '').trim().toLowerCase();
+
+        let q = supabase
+          .from('Business')
+          .select('*, industry:Industry(*), owner:User(*)')
+          .order('createdAt', { ascending: false });
+
+        if (statusFilter) {
+          q = q.eq('status', statusFilter);
+        }
+
+        const { data: dbBiz, error } = await q;
+        if (!error && dbBiz) {
+          const filtered = search
+            ? dbBiz.filter(
+                (b: any) =>
+                  b.name?.toLowerCase().includes(search) ||
+                  b.city?.toLowerCase().includes(search) ||
+                  b.email?.toLowerCase().includes(search) ||
+                  b.owner?.name?.toLowerCase().includes(search) ||
+                  b.owner?.phone?.includes(search)
+              )
+            : dbBiz;
+          return { success: true, data: filtered };
+        }
+      } catch (e) {
+        console.warn('Supabase getAdminBusinesses note:', e);
       }
-    } catch (e) {
-      console.warn('Live backend getAdminBusinesses note:', e);
     }
     return asyncWrap(() => mockStore.getRaw().businesses);
   },
 
   getAdminBusinessDetail: async (id: string): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('Business')
+          .select('*, industry:Industry(*), owner:User(*), campaigns:Campaign(*, rules:CampaignRule(*), rewards:Reward(*))')
+          .eq('id', id)
+          .maybeSingle();
+        if (!error && data) return { success: true, data };
+      } catch {}
+    }
     return asyncWrap(() => mockStore.getRaw().businesses.find((b) => b.id === id));
   },
 
   updateAdminBusinessStatus: async (id: string, status: string): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('Business')
+          .update({ status, updatedAt: new Date().toISOString() })
+          .eq('id', id)
+          .select('*')
+          .maybeSingle();
+        if (!error && data) {
+          return { success: true, data, message: `Business status updated to ${status}` };
+        }
+      } catch {}
+    }
     return asyncWrap(() => mockStore.updateBusinessStatus(id, status), `Business status updated to ${status}`);
   },
 
   getAdminUsers: async (query: string = ''): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const params = new URLSearchParams(query);
+        const roleFilter = params.get('role') || '';
+        const search = (params.get('search') || '').trim().toLowerCase();
+
+        let q = supabase
+          .from('User')
+          .select('*')
+          .order('createdAt', { ascending: false });
+
+        if (roleFilter) {
+          q = q.eq('role', roleFilter);
+        }
+
+        const { data: dbUsers, error } = await q;
+        if (!error && dbUsers) {
+          const filtered = search
+            ? dbUsers.filter(
+                (u: any) =>
+                  u.name?.toLowerCase().includes(search) ||
+                  u.email?.toLowerCase().includes(search) ||
+                  u.phone?.includes(search)
+              )
+            : dbUsers;
+          return { success: true, data: filtered };
+        }
+      } catch (e) {
+        console.warn('Supabase getAdminUsers note:', e);
+      }
+    }
     return asyncWrap(() => mockStore.getRaw().users);
   },
 
   updateAdminUserStatus: async (id: string, status: string): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('User')
+          .update({ status, updatedAt: new Date().toISOString() })
+          .eq('id', id)
+          .select('*')
+          .maybeSingle();
+        if (!error && data) return { success: true, data };
+      } catch {}
+    }
     return asyncWrap(() => {
       const db = mockStore.getRaw();
       const u = db.users.find((x) => x.id === id);
@@ -2935,10 +3100,32 @@ export const api = {
   },
 
   getAdminVisits: async (): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('Visit')
+          .select('*, user:User(*), business:Business(id, name)')
+          .order('createdAt', { ascending: false })
+          .limit(200);
+        if (!error && data) return { success: true, data };
+      } catch {}
+    }
     return asyncWrap(() => mockStore.getRaw().visits);
   },
 
   getAdminVisitsEnriched: async (): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('Visit')
+          .select('*, user:User(*), business:Business(id, name, city)')
+          .order('createdAt', { ascending: false })
+          .limit(200);
+        if (!error && data) return { success: true, data };
+      } catch {}
+    }
     return asyncWrap(() => mockStore.getAllVisitsEnriched());
   },
 
@@ -2955,6 +3142,17 @@ export const api = {
   },
 
   getAdminRedemptions: async (): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('RewardRedemption')
+          .select('*, user:User(*), reward:Reward(*), business:Business(id, name)')
+          .order('claimedAt', { ascending: false })
+          .limit(200);
+        if (!error && data) return { success: true, data };
+      } catch {}
+    }
     return asyncWrap(() => mockStore.getRaw().redemptions);
   },
 

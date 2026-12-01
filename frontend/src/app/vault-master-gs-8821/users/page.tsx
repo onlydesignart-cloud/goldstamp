@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { api } from '../../../lib/api';
-import { Users, Search, ShieldCheck, UserCheck, AlertTriangle } from 'lucide-react';
+import { exportToCsv } from '../../../lib/exportCsv';
+import { Users, Search, ShieldCheck, UserCheck, AlertTriangle, Download } from 'lucide-react';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([]);
@@ -43,13 +44,39 @@ export default function AdminUsersPage() {
     }
   };
 
+  const handleExportUsersCsv = () => {
+    if (!users || users.length === 0) return;
+    const headers = ['User ID', 'Full Name', 'Email Address', 'Mobile / WhatsApp', 'Role', 'Status', 'Joined Date'];
+    const rows = users.map((u) => [
+      u.id,
+      u.name || 'User',
+      u.email || '',
+      u.phone || '',
+      u.role || 'CUSTOMER',
+      u.status || 'ACTIVE',
+      u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '',
+    ]);
+    exportToCsv(`goldstamp_users_${roleFilter || 'all'}_${new Date().toISOString().split('T')[0]}`, headers, rows);
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-white tracking-tight">Platform Users Directory</h1>
-        <p className="text-xs text-slate-400 mt-1">
-          Manage all customer, business owner, and staff accounts with multi-tenant RBAC.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white tracking-tight">Platform Users Directory</h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Live Supabase database of all Customers, Business Owners, and Staff across GoldStamp.
+          </p>
+        </div>
+
+        <button
+          onClick={handleExportUsersCsv}
+          disabled={users.length === 0}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-sm transition shrink-0"
+        >
+          <Download className="w-4 h-4" />
+          <span>Export All Users CSV ({users.length})</span>
+        </button>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
