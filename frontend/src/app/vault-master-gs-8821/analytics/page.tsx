@@ -242,10 +242,10 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {/* Customer Repeat Rate */}
-        <div className="bg-white border border-amber-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm bg-gradient-to-br from-slate-900/90 to-purple-950/20">
+        <div className="bg-amber-50/50 border border-amber-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-amber-700">Repeat Patron Rate</span>
+              <span className="text-[11px] font-semibold text-amber-700">Repeat Customer Rate</span>
               <div className="p-1.5 rounded-xl bg-amber-50 border border-amber-200">
                 <Flame className="w-3.5 h-3.5 text-amber-600" />
               </div>
@@ -260,11 +260,11 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
 
-        {/* Registered Patrons */}
+        {/* Registered Customers */}
         <div className="bg-white border border-slate-200 p-4 rounded-2xl flex flex-col justify-between shadow-sm">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-500">Total Patrons</span>
+              <span className="text-[11px] font-semibold text-slate-500">Total Customers</span>
               <div className="p-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20">
                 <Users className="w-3.5 h-3.5 text-blue-400" />
               </div>
@@ -506,7 +506,7 @@ export default function AdminAnalyticsPage() {
             Customer Loyalty & Retention Funnel
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Macro conversion from patron registration to verified milestone reward burning.
+            Macro conversion from customer registration to verified milestone reward burning.
           </p>
         </div>
 
@@ -541,16 +541,16 @@ export default function AdminAnalyticsPage() {
         </div>
       </div>
 
-      {/* Top Loyal Patrons Leaderboard across Platform */}
+      {/* Top Loyal Customers Leaderboard across Platform */}
       <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Award className="w-4 h-4 text-amber-600" />
-              Top Active Platform Patrons Leaderboard
+              Top Active Platform Customers Leaderboard
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Highest-frequency loyalty patrons across all venues and industries.
+              Highest-frequency loyalty customers across all venues and industries.
             </p>
           </div>
           <Link
@@ -565,7 +565,7 @@ export default function AdminAnalyticsPage() {
           <table className="w-full min-w-[700px] text-left text-xs">
             <thead className="bg-slate-50 text-slate-500 uppercase font-semibold text-[10px] border-b border-slate-200">
               <tr>
-                <th className="px-5 py-3.5">Patron</th>
+                <th className="px-5 py-3.5">Customer</th>
                 <th className="px-4 py-3.5">Phone / Contact</th>
                 <th className="px-4 py-3.5">Verified Check-Ins</th>
                 <th className="px-4 py-3.5">Stamps In Cards</th>

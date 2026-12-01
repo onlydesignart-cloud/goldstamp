@@ -145,7 +145,7 @@ export default function AdminDashboardPage() {
       urgent: summary.pendingBusinesses > 0,
     },
     {
-      label: 'Total Patrons',
+      label: 'Total Customers',
       val: summary.totalCustomers,
       sub: 'Registered accounts',
       icon: Users,
@@ -210,7 +210,7 @@ export default function AdminDashboardPage() {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Global operational oversight across all registered business tenants, patron visits, and recurring SaaS billing.
+            Global operational oversight across all registered business tenants, customer visits, and recurring SaaS billing.
           </p>
         </div>
 
@@ -345,33 +345,33 @@ export default function AdminDashboardPage() {
                 href={c.link}
                 className={`group relative p-4 rounded-xl border transition flex flex-col justify-between ${
                   c.urgent
-                    ? 'bg-amber-950/20 border-amber-500/40 hover:border-amber-400'
-                    : 'bg-zinc-900 border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-900/90'
-                } shadow-sm`}
+                    ? 'bg-amber-50 border-amber-300 hover:border-amber-400'
+                    : 'bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/30'
+                } shadow-xs`}
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-zinc-400 group-hover:text-zinc-200 truncate">
+                    <span className="text-[11px] font-medium text-slate-500 group-hover:text-slate-900 truncate">
                       {c.label}
                     </span>
-                    <div className="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-300 flex items-center justify-center border border-zinc-700/60">
+                    <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                   </div>
                   <div className="text-xl sm:text-2xl font-semibold text-slate-900 mt-2 tracking-tight tabular-nums">
                     {loading ? (
-                      <span className="inline-block w-12 h-6 bg-zinc-800 rounded animate-pulse" />
+                      <span className="inline-block w-12 h-6 bg-slate-200 rounded animate-pulse" />
                     ) : (
                       c.val
                     )}
                   </div>
                 </div>
 
-                <div className="mt-2.5 pt-2 border-t border-zinc-800/70 flex items-center justify-between">
-                  <span className={`text-[10px] font-normal truncate ${c.urgent ? 'text-amber-400 font-medium' : 'text-zinc-400'}`}>
+                <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <span className={`text-[10px] font-normal truncate ${c.urgent ? 'text-amber-700 font-medium' : 'text-slate-500'}`}>
                     {c.sub}
                   </span>
-                  <ArrowRight className="w-3 h-3 text-zinc-500 group-hover:text-zinc-300 group-hover:translate-x-0.5 transition shrink-0 ml-1" />
+                  <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition shrink-0 ml-1" />
                 </div>
               </Link>
             );
@@ -493,7 +493,7 @@ export default function AdminDashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="customers"
-                      name="Registered Patrons"
+                      name="Registered Customers"
                       stroke="#a855f7"
                       strokeWidth={3}
                       fillOpacity={1}
@@ -616,7 +616,7 @@ export default function AdminDashboardPage() {
                 <div className="flex items-center gap-4 text-right pl-10 sm:pl-0">
                   <div>
                     <p className="text-xs font-bold text-slate-900">{venue.totalVisits} visits</p>
-                    <p className="text-[10px] text-slate-500">{venue.totalCustomers} patrons</p>
+                    <p className="text-[10px] text-slate-500">{venue.totalCustomers} customers</p>
                   </div>
                   <div className="p-2 rounded-xl bg-slate-100 text-teal-400 border border-slate-200">
                     <Stamp className="w-3.5 h-3.5" />

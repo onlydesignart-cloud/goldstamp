@@ -157,7 +157,7 @@ export default function AdminBusinessesPage() {
                 <th scope="col" className="px-5 py-3.5 min-w-[240px] whitespace-nowrap">Business Venue</th>
                 <th scope="col" className="px-4 py-3.5 min-w-[140px] whitespace-nowrap">Industry</th>
                 <th scope="col" className="px-4 py-3.5 min-w-[200px] whitespace-nowrap">Owner Contact</th>
-                <th scope="col" className="px-4 py-3.5 min-w-[90px] whitespace-nowrap">Patrons</th>
+                <th scope="col" className="px-4 py-3.5 min-w-[90px] whitespace-nowrap">Customers</th>
                 <th scope="col" className="px-4 py-3.5 min-w-[80px] whitespace-nowrap">Visits</th>
                 <th scope="col" className="px-4 py-3.5 min-w-[120px] whitespace-nowrap">Subscription</th>
                 <th scope="col" className="px-4 py-3.5 min-w-[110px] whitespace-nowrap">Status</th>

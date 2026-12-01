@@ -3101,13 +3101,38 @@ export const api = {
     if (typeof window !== 'undefined') {
       try {
         const supabase = createClient();
-        const { data, error } = await supabase
-          .from('Business')
-          .select('*, industry:Industry(*), owner:User(*), campaigns:Campaign(*, rules:CampaignRule(*), rewards:Reward(*))')
-          .eq('id', id)
-          .maybeSingle();
-        if (!error && data) return { success: true, data };
-      } catch {}
+        const [bizRes, cbRes, visRes] = await Promise.all([
+          supabase
+            .from('Business')
+            .select('*, industry:Industry(*), owner:User(*), campaigns:Campaign(*, rules:CampaignRule(*), rewards:Reward(*))')
+            .eq('id', id)
+            .maybeSingle(),
+          supabase
+            .from('CustomerBusiness')
+            .select('*, user:User(*)')
+            .eq('businessId', id)
+            .order('joinedAt', { ascending: false }),
+          supabase
+            .from('Visit')
+            .select('id, userId, createdAt')
+            .eq('businessId', id)
+            .order('createdAt', { ascending: false })
+            .limit(200),
+        ]);
+
+        if (!bizRes.error && bizRes.data) {
+          return {
+            success: true,
+            data: {
+              ...bizRes.data,
+              customerBusinesses: cbRes.data || [],
+              visits: visRes.data || [],
+            },
+          };
+        }
+      } catch (err) {
+        console.warn('Supabase getAdminBusinessDetail note:', err);
+      }
     }
     return asyncWrap(() => mockStore.getRaw().businesses.find((b) => b.id === id));
   },
@@ -3140,7 +3165,7 @@ export const api = {
 
         let q = supabase
           .from('User')
-          .select('*')
+          .select('*, customerBusinesses:CustomerBusiness(id, businessId, totalStamps, totalVisits, joinedAt, business:Business(id, name))')
           .order('createdAt', { ascending: false });
 
         if (roleFilter) {
@@ -3258,7 +3283,107 @@ export const api = {
   },
 
   getAdminSubscriptions: async (): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data: businesses, error } = await supabase
+          .from('Business')
+          .select('*, owner:User(name, email, phone)')
+          .order('createdAt', { ascending: false });
+
+        if (!error && businesses) {
+          const subscribers = businesses.map((b: any) => {
+            const planId = b.subscriptionId || 'plan_growth_pro';
+            const planName =
+              planId === 'plan_starter'
+                ? 'Starter Free'
+                : planId === 'plan_enterprise'
+                ? 'Enterprise'
+                : 'Growth Pro';
+            const monthlyEquivalent =
+              planId === 'plan_starter' ? 0 : planId === 'plan_enterprise' ? 2499 : 999;
+
+            return {
+              id: b.id,
+              businessId: b.id,
+              businessName: b.name,
+              businessOwner: b.owner?.name || 'Owner',
+              ownerEmail: b.owner?.email || b.email || '',
+              ownerPhone: b.owner?.phone || b.phone || '',
+              businessCity: b.city || 'India',
+              planId,
+              planName,
+              status: b.status || 'ACTIVE',
+              isAnnual: false,
+              monthlyEquivalent,
+              annualTotal: monthlyEquivalent * 12,
+              savingsGranted: 0,
+              paymentMethod: 'UPI / Card',
+              renewalDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            };
+          });
+
+          const totalMRR = subscribers.reduce((s: number, x: any) => s + (x.status === 'ACTIVE' ? x.monthlyEquivalent : 0), 0);
+
+          return {
+            success: true,
+            data: {
+              summary: {
+                totalSubscribers: subscribers.length,
+                activeSubscribers: subscribers.filter((s: any) => s.status === 'ACTIVE').length,
+                annualSubscribers: 0,
+                monthlySubscribers: subscribers.length,
+                trialSubscribers: subscribers.filter((s: any) => s.status === 'TRIAL').length,
+                annualAdoptionRate: 0,
+                totalMRR,
+                totalARR: totalMRR * 12,
+                totalAnnualSavingsGranted: 0,
+                arpu: subscribers.length > 0 ? Math.round(totalMRR / subscribers.length) : 0,
+              },
+              subscribers,
+              planBreakdown: [],
+              cadenceBreakdown: {
+                annual: { count: 0, percentage: 0, mrrContribution: 0, arrContribution: 0, totalSavingsGiven: 0 },
+                monthly: { count: subscribers.length, percentage: 100, mrrContribution: totalMRR, arrContribution: totalMRR * 12, totalSavingsGiven: 0 },
+              },
+              cadenceTrend: [],
+              invoices: [],
+            },
+          };
+        }
+      } catch (err) {
+        console.warn('Supabase getAdminSubscriptions note:', err);
+      }
+    }
     return asyncWrap(() => mockStore.getAdminSubscriptions());
+  },
+
+  manageAdminSubscription: async (
+    businessId: string,
+    payload: { subscriptionId: string; status: string }
+  ): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('Business')
+          .update({
+            subscriptionId: payload.subscriptionId,
+            status: payload.status,
+            updatedAt: new Date().toISOString(),
+          })
+          .eq('id', businessId)
+          .select('*')
+          .maybeSingle();
+
+        if (!error && data) {
+          return { success: true, data, message: 'Subscription updated successfully' };
+        }
+      } catch (err) {
+        console.warn('Supabase manageAdminSubscription note:', err);
+      }
+    }
+    return asyncWrap(() => ({ businessId, ...payload }), 'Subscription updated');
   },
 
   getSubscription: async (businessId: string): Promise<ApiResponse<any>> => {
