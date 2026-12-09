@@ -210,7 +210,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ onNavigateToScan, on
               <TouchableOpacity
                 style={styles.menuActionBtn}
                 onPress={() =>
-                  Linking.openURL(`https://goldstamp.vercel.app/business/${activeCard.businessSlug}`)
+                  Linking.openURL(`https://goldstamp.vercel.app/menu/${activeCard.businessSlug}`)
                 }
                 activeOpacity={0.85}
               >

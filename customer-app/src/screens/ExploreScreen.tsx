@@ -230,7 +230,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({ onJoinSuccess }) =
                       }}
                       activeOpacity={0.85}
                       onPress={() =>
-                        Linking.openURL(`https://goldstamp.vercel.app/business/${venue.slug}`)
+                        Linking.openURL(`https://goldstamp.vercel.app/menu/${venue.slug}`)
                       }
                     >
                       <Text style={{ fontSize: 12, fontWeight: '700', color: '#B45309' }}>

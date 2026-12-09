@@ -192,6 +192,44 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, data: order });
     }
 
+    if (action === 'UPDATE_ORDER_ITEMS') {
+      const { businessId, orderId, items, locationNote } = body;
+      if (!businessId || !orderId || !Array.isArray(items) || items.length === 0) {
+        return NextResponse.json(
+          { success: false, error: 'businessId, orderId, and at least one item are required' },
+          { status: 400 }
+        );
+      }
+      const cleanItems: OrderLineItem[] = items.map((it: any) => ({
+        itemId: String(it.itemId || it.id || ''),
+        name: String(it.name || 'Item'),
+        price: Number(it.price || 0),
+        qty: Math.max(1, Number(it.qty || 1)),
+      }));
+      const totalAmount = cleanItems.reduce((sum, it) => sum + it.price * it.qty, 0);
+
+      const list = ordersByBiz.get(businessId) || [];
+      const idx = list.findIndex((o) => o.id === orderId);
+      if (idx >= 0) {
+        list[idx] = {
+          ...list[idx],
+          items: cleanItems,
+          totalAmount,
+          locationNote: locationNote !== undefined ? String(locationNote).trim() : list[idx].locationNote,
+        };
+        ordersByBiz.set(businessId, list);
+      }
+
+      try {
+        const supabase = createClient();
+        const patch: any = { items: cleanItems, totalAmount };
+        if (locationNote !== undefined) patch.locationNote = String(locationNote).trim();
+        await supabase.from('BusinessOrder').update(patch).eq('id', orderId).eq('businessId', businessId);
+      } catch {}
+
+      return NextResponse.json({ success: true, data: idx >= 0 ? list[idx] : { id: orderId, items: cleanItems, totalAmount } });
+    }
+
     if (action === 'UPDATE_ORDER_STATUS') {
       const { businessId, orderId, status, stampAwarded } = body;
       if (!businessId || !orderId || !status) {

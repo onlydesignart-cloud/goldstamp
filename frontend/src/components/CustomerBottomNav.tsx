@@ -8,8 +8,13 @@ import { Compass, Stamp, Gift, QrCode, User } from 'lucide-react';
 export const CustomerBottomNav: React.FC = () => {
   const pathname = usePathname();
 
-  // Don't show bottom nav on client or admin portals
-  if (pathname.startsWith('/client') || pathname.startsWith('/admin') || pathname.startsWith('/vault-master-gs-8821')) {
+  // Don't show bottom nav on client, admin, or standalone table menu portals
+  if (
+    pathname.startsWith('/client') ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/vault-master-gs-8821') ||
+    pathname.startsWith('/menu')
+  ) {
     return null;
   }
 
@@ -47,9 +52,8 @@ export const CustomerBottomNav: React.FC = () => {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center py-1 px-3 transition ${
-                isActive ? 'text-emerald-600 font-semibold' : 'text-slate-500 hover:text-slate-900'
-              }`}
+              className={`flex flex-col items-center py-1 px-3 transition ${isActive ? 'text-emerald-600 font-semibold' : 'text-slate-500 hover:text-slate-900'
+                }`}
             >
               <Icon className="w-5 h-5 mb-0.5" />
               <span className="text-[10px]">{item.label}</span>

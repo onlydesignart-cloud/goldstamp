@@ -11,6 +11,7 @@ export default function ClientQrPage() {
   const { business } = useAuth();
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState<string>('');
+  const [tableNumber, setTableNumber] = useState<string>('Table 1');
   const [menuQrDataUrl, setMenuQrDataUrl] = useState<string>('');
   const [copiedMenuLink, setCopiedMenuLink] = useState(false);
 
@@ -32,17 +33,79 @@ export default function ClientQrPage() {
     loadBranches();
   }, [business]);
 
+  const cleanTable = tableNumber.trim();
   const menuUrl =
     typeof window !== 'undefined' && business?.slug
-      ? `${window.location.origin}/business/${business.slug}`
+      ? `${window.location.origin}/menu/${business.slug}${cleanTable ? `?table=${encodeURIComponent(cleanTable)}` : ''}`
       : '';
 
   useEffect(() => {
-    if (!menuUrl) return;
+    if (!menuUrl || !business) return;
+    let active = true;
     QRCode.toDataURL(menuUrl, { width: 420, margin: 2 })
-      .then((url) => setMenuQrDataUrl(url))
+      .then((qrImgUrl) => {
+        if (!active) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 600;
+        canvas.height = 760;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setMenuQrDataUrl(qrImgUrl);
+          return;
+        }
+
+        // White printable card background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Amber top accent bar
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(0, 0, canvas.width, 18);
+
+        // Business name
+        ctx.fillStyle = '#0F172A';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(business.name || 'GoldStamp Venue', 300, 74, 540);
+
+        // Big Table Number pill
+        const badgeText = cleanTable ? cleanTable.toUpperCase() : 'COUNTER MENU';
+        ctx.fillStyle = '#FEF3C7';
+        ctx.fillRect(140, 98, 320, 58);
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(140, 98, 320, 58);
+
+        ctx.fillStyle = '#92400E';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(badgeText, 300, 138, 300);
+
+        const img = new Image();
+        img.onload = () => {
+          if (!active) return;
+          ctx.drawImage(img, 90, 182, 420, 420);
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillText('Scan for Digital Menu & Order', 300, 650);
+
+          ctx.fillStyle = '#64748B';
+          ctx.font = '18px sans-serif';
+          ctx.fillText('Point your phone camera · No app login required', 300, 688);
+
+          ctx.fillStyle = '#D97706';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText('Powered by GoldStamp', 300, 730);
+
+          setMenuQrDataUrl(canvas.toDataURL('image/png'));
+        };
+        img.src = qrImgUrl;
+      })
       .catch(() => {});
-  }, [menuUrl]);
+    return () => {
+      active = false;
+    };
+  }, [menuUrl, business, cleanTable]);
 
   const handleCopyMenuUrl = () => {
     if (!menuUrl) return;
@@ -109,15 +172,30 @@ export default function ClientQrPage() {
             </span>
             <h2 className="text-lg font-bold text-slate-900">1-QR Menu, Ordering &amp; Reviews</h2>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Print and place this static QR on tables or your counter. Any phone camera opens your live web menu, ordering, Google Review, and loyalty card.
+              Enter a Table Number below to print a dedicated QR card with the table number printed right on it.
             </p>
           </div>
 
-          <div className="w-56 h-56 mx-auto rounded-2xl border-2 border-amber-200 bg-white p-3 flex items-center justify-center shadow-inner">
+          <div className="max-w-xs mx-auto text-left">
+            <label className="block text-[11px] font-bold text-slate-700 mb-1">
+              Table / Station Number (Printed on QR)
+            </label>
+            <input
+              type="text"
+              value={tableNumber}
+              onChange={(e) => setTableNumber(e.target.value)}
+              placeholder="e.g. Table 1, Table 4, Court 2"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            />
+          </div>
+
+          <div className="w-60 mx-auto rounded-2xl border-2 border-amber-200 bg-white p-2 flex items-center justify-center shadow-inner overflow-hidden">
             {menuQrDataUrl ? (
-              <img src={menuQrDataUrl} alt="Table Menu QR" className="w-full h-full object-contain" />
+              <img src={menuQrDataUrl} alt="Printable Table Menu QR" className="w-full h-auto object-contain" />
             ) : (
-              <QrCode className="w-16 h-16 text-slate-300 animate-pulse" />
+              <div className="h-56 flex items-center justify-center">
+                <QrCode className="w-16 h-16 text-slate-300 animate-pulse" />
+              </div>
             )}
           </div>
 

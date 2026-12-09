@@ -3802,6 +3802,43 @@ export const api = {
     return { success: false, error: { code: 'ORDER_ERROR', message: 'Failed to update order status' } };
   },
 
+  updateBusinessOrderItems: async (
+    businessId: string,
+    orderId: string,
+    items: { itemId: string; name: string; price: number; qty: number }[],
+    locationNote?: string
+  ): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/catalog-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'UPDATE_ORDER_ITEMS',
+            businessId,
+            orderId,
+            items,
+            locationNote,
+          }),
+        });
+        const json = await res.json();
+        if (json?.success && json.data) {
+          const cached: any[] = JSON.parse(localStorage.getItem(`gs_orders_${businessId}`) || '[]');
+          const idx = cached.findIndex((o) => o.id === orderId);
+          if (idx >= 0) {
+            cached[idx] = { ...cached[idx], ...json.data };
+            localStorage.setItem(`gs_orders_${businessId}`, JSON.stringify(cached));
+          }
+          return { success: true, data: json.data, message: 'Order items updated!' };
+        }
+        return { success: false, error: { code: 'ORDER_ERROR', message: json?.error || 'Failed to update order' } };
+      } catch (err: any) {
+        return { success: false, error: { code: 'ORDER_ERROR', message: err?.message || 'Failed to update order' } };
+      }
+    }
+    return { success: false, error: { code: 'ORDER_ERROR', message: 'Client environment required' } };
+  },
+
   // --- Venue Google Review & Social Handles ---
   getBusinessSocialLinks: async (businessId: string): Promise<ApiResponse<any>> => {
     if (typeof window !== 'undefined' && businessId) {
