@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import { api } from '../../../lib/api';
@@ -16,6 +17,8 @@ import {
   UtensilsCrossed,
   X,
   ArrowRight,
+  Gift,
+  QrCode,
 } from 'lucide-react';
 
 export default function StandaloneTableMenuPage() {
@@ -101,6 +104,17 @@ export default function StandaloneTableMenuPage() {
   }
 
   const meta = getIndustryCatalogMeta(business);
+  const activeCampaign = business?.activeCampaign || business?.campaigns?.[0];
+  const targetStamps = Number(
+    activeCampaign?.rules?.[0]?.conditionValue ||
+      activeCampaign?.targetStamps ||
+      activeCampaign?.targetVisits ||
+      5
+  );
+  const rewardTitle =
+    activeCampaign?.rewards?.[0]?.title ||
+    activeCampaign?.rewardTitle ||
+    'Free Loyalty Reward';
   const categories = Array.from(new Set(items.map((i) => i.category || 'Popular')));
   const visibleCategories =
     selectedCategory === 'ALL' ? categories : categories.filter((c) => c === selectedCategory);
@@ -207,18 +221,56 @@ export default function StandaloneTableMenuPage() {
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-5 space-y-6">
-        {/* Order Confirmed Banner */}
+        {/* Order Confirmed Banner + GoldStamp DB Hook */}
         {orderSuccess && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1.5 shadow-xs">
-            <div className="font-black text-sm flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-              <span>Order Confirmed!</span>
+          <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-3 shadow-xs">
+            <div className="space-y-1">
+              <div className="font-black text-sm flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <span>Order Confirmed!</span>
+              </div>
+              <p className="text-xs text-emerald-800">
+                Thank you <strong>{orderSuccess.customerName}</strong>! Your order for{' '}
+                <strong>{orderSuccess.locationNote || 'Counter'}</strong> (₹
+                {Number(orderSuccess.totalAmount || 0).toLocaleString()}) has been sent. Our waiter will confirm at your table shortly.
+              </p>
             </div>
-            <p className="text-xs text-emerald-800">
-              Thank you <strong>{orderSuccess.customerName}</strong>! Your order for{' '}
-              <strong>{orderSuccess.locationNote || 'Counter'}</strong> (₹
-              {Number(orderSuccess.totalAmount || 0).toLocaleString()}) has been sent. Our waiter will confirm at your table shortly.
-            </p>
+
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-2.5">
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+                  <Gift className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-amber-800">
+                    Earn Free Rewards on GoldStamp
+                  </div>
+                  <div className="text-xs font-bold text-slate-950">
+                    Collect {targetStamps} stamps → Get: {rewardTitle}
+                  </div>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Register once with your Name, Mobile &amp; Email on GoldStamp and scan the Counter QR at payment to collect your stamp!
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/register"
+                  className="px-4 py-2 rounded-xl bg-slate-950 hover:bg-slate-900 text-amber-400 font-bold text-xs inline-flex items-center gap-1.5 transition"
+                >
+                  <span>Join GoldStamp &amp; Claim Stamp</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/checkin"
+                  className="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-amber-100/50 transition"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>Already Registered? Scan QR</span>
+                </Link>
+              </div>
+            </div>
           </div>
         )}
 
