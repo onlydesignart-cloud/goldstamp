@@ -3889,4 +3889,84 @@ export const api = {
     }
     return { success: false, error: { code: 'LINKS_ERROR', message: 'Failed to save links' } };
   },
+
+  // --- Venue Star Ratings & Smart Reviews ---
+  getBusinessReviews: async (businessId: string): Promise<ApiResponse<any>> => {
+    let reviews: any[] = [];
+    if (typeof window !== 'undefined' && businessId) {
+      try {
+        const res = await fetch(
+          `/api/platform-settings?key=${encodeURIComponent(`biz_reviews_${businessId}`)}`,
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && Array.isArray(json.data?.reviews)) {
+            reviews = json.data.reviews;
+            localStorage.setItem(`gs_reviews_${businessId}`, JSON.stringify(reviews));
+          }
+        }
+      } catch {}
+      if (reviews.length === 0) {
+        try {
+          const cached = localStorage.getItem(`gs_reviews_${businessId}`);
+          if (cached) reviews = JSON.parse(cached);
+        } catch {}
+      }
+    }
+
+    const totalReviews = reviews.length;
+    const sum = reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+    const averageRating = totalReviews > 0 ? Number((sum / totalReviews).toFixed(1)) : 0;
+    const breakdown: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    reviews.forEach((r) => {
+      const star = Math.min(5, Math.max(1, Math.round(Number(r.rating || 5))));
+      breakdown[star] = (breakdown[star] || 0) + 1;
+    });
+
+    return {
+      success: true,
+      data: {
+        averageRating,
+        totalReviews,
+        breakdown,
+        reviews,
+      },
+    };
+  },
+
+  submitBusinessReview: async (
+    businessId: string,
+    payload: { customerName: string; rating: number; comment?: string }
+  ): Promise<ApiResponse<any>> => {
+    const rating = Math.min(5, Math.max(1, Math.round(Number(payload.rating || 5))));
+    const entry = {
+      id: `rev_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      customerName: (payload.customerName || 'Guest').trim(),
+      rating,
+      comment: (payload.comment || '').trim(),
+      isPrivateFeedback: rating <= 3,
+      createdAt: new Date().toISOString(),
+    };
+
+    const current = await api.getBusinessReviews(businessId);
+    const nextReviews = [entry, ...(current.data?.reviews || [])];
+
+    if (typeof window !== 'undefined' && businessId) {
+      localStorage.setItem(`gs_reviews_${businessId}`, JSON.stringify(nextReviews));
+      try {
+        await fetch('/api/platform-settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            key: `biz_reviews_${businessId}`,
+            value: { reviews: nextReviews },
+          }),
+        });
+      } catch {}
+    }
+
+    const updated = await api.getBusinessReviews(businessId);
+    return { success: true, data: { entry, summary: updated.data } };
+  },
 };

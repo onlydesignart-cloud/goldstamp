@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../lib/auth-context';
 import { api } from '../../../lib/api';
-import { Building2, Save, CheckCircle2, MapPin, Globe, Phone, Mail } from 'lucide-react';
+import { Building2, Save, CheckCircle2, MapPin, Globe, Phone, Mail, Star } from 'lucide-react';
 import { ImageUploader } from '../../../components/ImageUploader';
 import { GoogleIcon, InstagramIcon, FacebookIcon, YouTubeIcon } from '../../../components/BrandIcons';
 
@@ -23,6 +23,7 @@ export default function ClientProfilePage() {
   const [instagramUrl, setInstagramUrl] = useState('');
   const [facebookUrl, setFacebookUrl] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [reviewData, setReviewData] = useState<any>({ averageRating: 0, totalReviews: 0, reviews: [] });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -44,12 +45,18 @@ export default function ClientProfilePage() {
           setLogo(b.logo || '');
           setCoverImage(b.coverImage || '');
         }
-        const linksRes = await api.getBusinessSocialLinks(business.id);
+        const [linksRes, revRes] = await Promise.all([
+          api.getBusinessSocialLinks(business.id),
+          api.getBusinessReviews(business.id),
+        ]);
         if (linksRes.success && linksRes.data) {
           setGoogleReviewUrl(linksRes.data.googleReviewUrl || '');
           setInstagramUrl(linksRes.data.instagramUrl || '');
           setFacebookUrl(linksRes.data.facebookUrl || '');
           setYoutubeUrl(linksRes.data.youtubeUrl || '');
+        }
+        if (revRes.success && revRes.data) {
+          setReviewData(revRes.data);
         }
       } catch (err) {
         console.error('Failed to load business info:', err);
@@ -284,6 +291,54 @@ export default function ClientProfilePage() {
             </div>
           </div>
         </form>
+      </div>
+
+      {/* Merchant Customer Reviews & Private Feedback */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Customer Reviews &amp; Private Feedback</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              4–5★ ratings go public &amp; prompt Google Reviews; 1–3★ ratings stay private here for your team.
+            </p>
+          </div>
+          <div className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-900 flex items-center gap-1.5 shrink-0">
+            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+            <span>{reviewData.totalReviews > 0 ? `${reviewData.averageRating} (${reviewData.totalReviews})` : 'No Reviews Yet'}</span>
+          </div>
+        </div>
+
+        {(reviewData.reviews || []).length === 0 ? (
+          <div className="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-100">
+            Customer star ratings submitted from your Menu or Business page will appear here.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {(reviewData.reviews || []).map((rev: any) => (
+              <div
+                key={rev.id}
+                className={`p-3.5 rounded-2xl border text-xs space-y-1 ${
+                  rev.isPrivateFeedback
+                    ? 'bg-amber-50/70 border-amber-200'
+                    : 'bg-slate-50 border-slate-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-slate-900">{rev.customerName}</span>
+                    {rev.isPrivateFeedback && (
+                      <span className="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 text-[10px] font-bold">
+                        Private Feedback
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-black text-amber-600">{rev.rating}★</span>
+                </div>
+                {rev.comment && <p className="text-slate-700">{rev.comment}</p>}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

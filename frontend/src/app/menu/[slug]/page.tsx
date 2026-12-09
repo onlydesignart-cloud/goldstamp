@@ -7,6 +7,7 @@ import confetti from 'canvas-confetti';
 import { api } from '../../../lib/api';
 import { getIndustryCatalogMeta } from '../../../lib/industryCatalog';
 import { GoogleIcon, InstagramIcon, FacebookIcon, YouTubeIcon } from '../../../components/BrandIcons';
+import VenueReviewWidget from '../../../components/VenueReviewWidget';
 import {
   Plus,
   Minus,
@@ -19,6 +20,7 @@ import {
   ArrowRight,
   Gift,
   QrCode,
+  Star,
 } from 'lucide-react';
 
 export default function StandaloneTableMenuPage() {
@@ -44,6 +46,10 @@ export default function StandaloneTableMenuPage() {
   const [submitting, setSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState<any>(null);
   const [orderError, setOrderError] = useState<string | null>(null);
+  const [reviewSummary, setReviewSummary] = useState<{ averageRating: number; totalReviews: number }>({
+    averageRating: 0,
+    totalReviews: 0,
+  });
 
   useEffect(() => {
     if (tableFromQr) setTableNumber(tableFromQr);
@@ -206,6 +212,15 @@ export default function StandaloneTableMenuPage() {
                 )}
                 <span>·</span>
                 <span className="font-semibold text-amber-700">{meta.catalogTitle}</span>
+                {reviewSummary.totalReviews > 0 && (
+                  <>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-0.5 font-black text-slate-800">
+                      <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                      {reviewSummary.averageRating} ({reviewSummary.totalReviews})
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -403,6 +418,14 @@ export default function StandaloneTableMenuPage() {
             })}
           </div>
         )}
+
+        {/* Smart Star Rating & Reviews */}
+        <VenueReviewWidget
+          businessId={business.id}
+          businessName={business.name}
+          googleReviewUrl={socialLinks.googleReviewUrl}
+          onSummaryLoaded={setReviewSummary}
+        />
 
         {/* Google Review & Social Follow Footer */}
         {(socialLinks.googleReviewUrl ||

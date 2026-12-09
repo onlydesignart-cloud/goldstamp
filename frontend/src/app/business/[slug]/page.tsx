@@ -7,6 +7,7 @@ import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import { StampCard } from '../../../components/StampCard';
 import BusinessCatalogSection from '../../../components/BusinessCatalogSection';
+import VenueReviewWidget from '../../../components/VenueReviewWidget';
 import { GoogleIcon, InstagramIcon, FacebookIcon, YouTubeIcon } from '../../../components/BrandIcons';
 import {
   MapPin,
@@ -24,6 +25,7 @@ import {
   BadgeCheck,
   X,
   ExternalLink,
+  Star,
 } from 'lucide-react';
 
 export default function BusinessProfilePage() {
@@ -38,6 +40,10 @@ export default function BusinessProfilePage() {
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [socialLinks, setSocialLinks] = useState<any>({});
+  const [reviewSummary, setReviewSummary] = useState<{ averageRating: number; totalReviews: number }>({
+    averageRating: 0,
+    totalReviews: 0,
+  });
 
   useEffect(() => {
     async function load() {
@@ -54,10 +60,19 @@ export default function BusinessProfilePage() {
             setSelectedCampaignId(bizData.campaigns[0].id);
           }
 
-          // Load venue Google Review & social links
-          const linksRes = await api.getBusinessSocialLinks(bizData.id);
+          {/* Load venue Google Review & social links */}
+          const [linksRes, revRes] = await Promise.all([
+            api.getBusinessSocialLinks(bizData.id),
+            api.getBusinessReviews(bizData.id),
+          ]);
           if (linksRes.success && linksRes.data) {
             setSocialLinks(linksRes.data);
+          }
+          if (revRes.success && revRes.data) {
+            setReviewSummary({
+              averageRating: revRes.data.averageRating || 0,
+              totalReviews: revRes.data.totalReviews || 0,
+            });
           }
 
           // Check if current user is member
@@ -155,6 +170,15 @@ export default function BusinessProfilePage() {
             <span className="absolute top-4 right-4 bg-slate-950/85 backdrop-blur-md text-amber-400 border border-amber-500/30 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
               {typeof business.industry === 'string' ? business.industry : business.industry?.name}
             </span>
+          )}
+          {reviewSummary.totalReviews > 0 && (
+            <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md text-slate-950 border border-amber-300 text-xs font-black px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
+              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+              <span>{reviewSummary.averageRating}</span>
+              <span className="text-slate-500 font-semibold">
+                ({reviewSummary.totalReviews} {reviewSummary.totalReviews === 1 ? 'Review' : 'Reviews'})
+              </span>
+            </div>
           )}
         </div>
 
@@ -498,6 +522,14 @@ export default function BusinessProfilePage() {
 
       {/* Industry-Specific Digital Menu / Services & Quick Order */}
       <BusinessCatalogSection business={business} user={user} />
+
+      {/* Smart Star Ratings & Reviews */}
+      <VenueReviewWidget
+        businessId={business.id}
+        businessName={business.name}
+        googleReviewUrl={socialLinks.googleReviewUrl}
+        onSummaryLoaded={setReviewSummary}
+      />
 
       {/* Branches if available */}
       {business.branches && business.branches.length > 0 && (
