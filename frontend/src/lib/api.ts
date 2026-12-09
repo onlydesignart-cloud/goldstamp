@@ -993,8 +993,21 @@ export const api = {
             const formattedCampaigns = (b.campaigns || []).map((c: any) => {
               const rule = c.rules?.[0];
               const reward = c.rewards?.[0];
-              const targetStamps = Number(rule?.conditionValue) || Number(c.targetVisits) || 10;
-              const rewardTitle = reward?.title || rule?.rewardValue || 'Milestone Reward';
+              const nameMatch = String(c.name || '').match(/^(\d+)\s+Visits/i);
+              const descTargetMatch = String(c.description || '').match(/Complete\s+(\d+)\s+visits/i);
+              const descRewardMatch = String(c.description || '').match(/unlock:\s*(.+)$/i);
+              const targetStamps =
+                Number(rule?.conditionValue) ||
+                Number(c.targetVisits) ||
+                Number(nameMatch?.[1]) ||
+                Number(descTargetMatch?.[1]) ||
+                10;
+              const rewardTitle =
+                reward?.title ||
+                reward?.value ||
+                rule?.rewardValue ||
+                descRewardMatch?.[1]?.trim() ||
+                'Milestone Reward';
               return {
                 ...c,
                 targetStamps,
@@ -1062,8 +1075,21 @@ export const api = {
             .map((c: any) => {
               const rule = c.rules?.[0];
               const reward = c.rewards?.[0];
-              const targetStamps = Number(rule?.conditionValue) || Number(c.targetVisits) || 10;
-              const rewardTitle = reward?.title || rule?.rewardValue || 'Milestone Reward';
+              const nameMatch = String(c.name || '').match(/^(\d+)\s+Visits/i);
+              const descTargetMatch = String(c.description || '').match(/Complete\s+(\d+)\s+visits/i);
+              const descRewardMatch = String(c.description || '').match(/unlock:\s*(.+)$/i);
+              const targetStamps =
+                Number(rule?.conditionValue) ||
+                Number(c.targetVisits) ||
+                Number(nameMatch?.[1]) ||
+                Number(descTargetMatch?.[1]) ||
+                10;
+              const rewardTitle =
+                reward?.title ||
+                reward?.value ||
+                rule?.rewardValue ||
+                descRewardMatch?.[1]?.trim() ||
+                'Milestone Reward';
               return {
                 ...c,
                 targetStamps,
@@ -1230,13 +1256,26 @@ export const api = {
           const formatted = dbCamps.map((c: any) => {
             const rule = c.rules?.[0];
             const reward = c.rewards?.[0];
-            const targetStamps = Number(rule?.conditionValue) || Number(c.targetVisits) || 10;
+            const nameMatch = String(c.name || '').match(/^(\d+)\s+Visits/i);
+            const descTargetMatch = String(c.description || '').match(/Complete\s+(\d+)\s+visits/i);
+            const descRewardMatch = String(c.description || '').match(/unlock:\s*(.+)$/i);
+            const targetStamps =
+              Number(rule?.conditionValue) ||
+              Number(c.targetVisits) ||
+              Number(nameMatch?.[1]) ||
+              Number(descTargetMatch?.[1]) ||
+              10;
             return {
               ...c,
               targetStamps,
               targetVisits: targetStamps,
               milestoneTarget: targetStamps,
-              rewardTitle: reward?.title || rule?.rewardValue || 'Milestone Reward',
+              rewardTitle:
+                reward?.title ||
+                reward?.value ||
+                rule?.rewardValue ||
+                descRewardMatch?.[1]?.trim() ||
+                'Milestone Reward',
             };
           });
           return {
@@ -1548,10 +1587,9 @@ export const api = {
             campaignId: campId,
             title: cleanData.rewardTitle || 'Loyalty Reward',
             description: cleanData.description || 'Redeem after completing your stamp card',
-            type: cleanData.rewardType || 'FREE_SERVICE',
+            type: String(cleanData.rewardType || '').includes('DISCOUNT') ? 'DISCOUNT_PERCENTAGE' : (cleanData.rewardType || 'FREE_SERVICE'),
             value: cleanData.rewardValue || cleanData.rewardTitle || 'Loyalty Reward',
             status: 'AVAILABLE',
-            updatedAt: new Date().toISOString(),
           });
           if (rwErr) console.warn('Supabase Reward insert error:', rwErr);
 
@@ -1616,7 +1654,7 @@ export const api = {
     data: {
       campaignId?: string;
       targetStamps: number;
-      rewardType: 'FREE_PRODUCT' | 'DISCOUNT';
+      rewardType: 'FREE_PRODUCT' | 'DISCOUNT' | 'DISCOUNT_PERCENTAGE' | string;
       rewardTitle: string;
       bannerImage?: string;
     }
@@ -1624,6 +1662,8 @@ export const api = {
     return asyncWrap(async () => {
       const targetNum = Math.max(2, Math.min(50, Number(data.targetStamps) || 5));
       const cleanReward = (data.rewardTitle || '').trim() || 'Free Loyalty Reward';
+      const validRewardType =
+        String(data.rewardType || '').includes('DISCOUNT') ? 'DISCOUNT_PERCENTAGE' : 'FREE_PRODUCT';
       const programName = `${targetNum} Visits Loyalty Card`;
       const desc = `Collect 1 stamp per visit. Complete ${targetNum} visits to unlock: ${cleanReward}`;
 
@@ -1644,7 +1684,7 @@ export const api = {
           }
 
           if (campId) {
-            await supabase
+            const { error: campErr } = await supabase
               .from('Campaign')
               .update({
                 name: programName,
@@ -1654,6 +1694,7 @@ export const api = {
                 updatedAt: new Date().toISOString(),
               })
               .eq('id', campId);
+            if (campErr) console.warn('Campaign update error:', campErr);
 
             const { data: existingRule } = await supabase
               .from('CampaignRule')
@@ -1662,23 +1703,25 @@ export const api = {
               .limit(1);
 
             if (existingRule && existingRule.length > 0) {
-              await supabase
+              const { error: ruleUpdErr } = await supabase
                 .from('CampaignRule')
                 .update({
                   conditionValue: targetNum,
-                  rewardType: data.rewardType,
+                  rewardType: validRewardType,
                   rewardValue: cleanReward,
                 })
                 .eq('campaignId', campId);
+              if (ruleUpdErr) console.warn('CampaignRule update error:', ruleUpdErr);
             } else {
-              await supabase.from('CampaignRule').insert({
+              const { error: ruleInsErr } = await supabase.from('CampaignRule').insert({
                 id: `rule_${Date.now()}`,
                 campaignId: campId,
                 conditionType: 'STAMP_COUNT',
                 conditionValue: targetNum,
-                rewardType: data.rewardType,
+                rewardType: validRewardType,
                 rewardValue: cleanReward,
               });
+              if (ruleInsErr) console.warn('CampaignRule insert error:', ruleInsErr);
             }
 
             const { data: existingReward } = await supabase
@@ -1688,28 +1731,29 @@ export const api = {
               .limit(1);
 
             if (existingReward && existingReward.length > 0) {
-              await supabase
+              const { error: rwUpdErr } = await supabase
                 .from('Reward')
                 .update({
                   title: cleanReward,
-                  type: data.rewardType,
+                  type: validRewardType,
                   value: cleanReward,
-                  updatedAt: new Date().toISOString(),
                 })
                 .eq('campaignId', campId);
+              if (rwUpdErr) console.warn('Reward update error:', rwUpdErr);
             } else {
-              await supabase.from('Reward').insert({
+              const { error: rwInsErr } = await supabase.from('Reward').insert({
                 id: `rwd_${Date.now()}`,
+                businessId,
                 campaignId: campId,
                 title: cleanReward,
-                type: data.rewardType,
+                type: validRewardType,
                 value: cleanReward,
-                isActive: true,
-                updatedAt: new Date().toISOString(),
+                status: 'AVAILABLE',
               });
+              if (rwInsErr) console.warn('Reward insert error:', rwInsErr);
             }
 
-            return { id: campId, targetStamps: targetNum, rewardTitle: cleanReward, rewardType: data.rewardType, bannerImage: data.bannerImage };
+            return { id: campId, targetStamps: targetNum, rewardTitle: cleanReward, rewardType: validRewardType, bannerImage: data.bannerImage };
           }
         } catch (err) {
           console.warn('Supabase saveBusinessRewardSetup note:', err);
@@ -1725,7 +1769,7 @@ export const api = {
         conditionType: 'STAMP_COUNT',
         conditionValue: targetNum,
         rewardTitle: cleanReward,
-        rewardType: data.rewardType,
+        rewardType: validRewardType,
         rewardValue: cleanReward,
         isRecurring: true,
       });

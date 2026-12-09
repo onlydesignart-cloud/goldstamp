@@ -58,7 +58,7 @@ export default function ClientLoyaltyRewardPage() {
           setCampaignId(primary.id);
           setTargetStamps(Number(rule?.conditionValue || primary.targetStamps || 5));
           setRewardTypeInput(
-            (rule?.rewardType === 'DISCOUNT' || reward?.type === 'DISCOUNT')
+            (String(rule?.rewardType || '').includes('DISCOUNT') || String(reward?.type || '').includes('DISCOUNT'))
               ? 'Discount'
               : 'Free Item'
           );
@@ -92,7 +92,7 @@ export default function ClientLoyaltyRewardPage() {
 
     const derivedRewardType =
       rewardTypeInput.toLowerCase().includes('discount') || rewardTypeInput.includes('%')
-        ? 'DISCOUNT'
+        ? 'DISCOUNT_PERCENTAGE'
         : 'FREE_PRODUCT';
 
     setSaving(true);
