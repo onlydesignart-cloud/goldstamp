@@ -56,8 +56,12 @@ export default function PwaManager() {
     return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
   }, []);
 
-  // Hide install prompt on Super Admin routes
-  if (pathname?.startsWith('/vault-master-gs-8821') || pathname?.startsWith('/admin')) {
+  // Hide install prompt on Super Admin and standalone Table Menu routes
+  if (
+    pathname?.startsWith('/vault-master-gs-8821') ||
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/menu')
+  ) {
     return null;
   }
 

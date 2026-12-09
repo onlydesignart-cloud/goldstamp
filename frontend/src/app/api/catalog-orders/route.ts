@@ -150,9 +150,9 @@ export async function POST(req: Request) {
         items,
       } = body;
 
-      if (!businessId || !customerName || !customerPhone || !Array.isArray(items) || items.length === 0) {
+      if (!businessId || !customerName || !Array.isArray(items) || items.length === 0) {
         return NextResponse.json(
-          { success: false, error: 'Name, mobile number, and at least one item are required.' },
+          { success: false, error: 'Your name and at least one item are required.' },
           { status: 400 }
         );
       }
@@ -171,7 +171,7 @@ export async function POST(req: Request) {
         userId: userId || null,
         customerName: String(customerName).trim(),
         customerEmail: customerEmail ? String(customerEmail).trim().toLowerCase() : undefined,
-        customerPhone: String(customerPhone).trim(),
+        customerPhone: customerPhone ? String(customerPhone).trim() : '',
         locationNote: locationNote ? String(locationNote).trim() : '',
         items: cleanItems,
         totalAmount,

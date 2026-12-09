@@ -43,7 +43,7 @@ export default function PlatformBroadcastBanner() {
     };
   }, [pathname]);
 
-  if (pathname === '/vault-master-gs-8821/login') {
+  if (pathname === '/vault-master-gs-8821/login' || pathname?.startsWith('/menu')) {
     return null;
   }
 
