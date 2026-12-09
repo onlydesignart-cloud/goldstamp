@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
+import confetti from 'canvas-confetti';
 import { api } from '../../../lib/api';
 import { getIndustryCatalogMeta } from '../../../lib/industryCatalog';
 import { GoogleIcon, InstagramIcon, FacebookIcon, YouTubeIcon } from '../../../components/BrandIcons';
@@ -148,6 +149,13 @@ export default function StandaloneTableMenuPage() {
         setOrderSuccess(res.data);
         setCart({});
         setCheckoutOpen(false);
+        try {
+          confetti({
+            particleCount: 90,
+            spread: 75,
+            origin: { y: 0.6 },
+          });
+        } catch {}
       } else {
         setOrderError(res.error?.message || 'Could not confirm order. Please try again.');
       }

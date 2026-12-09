@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import confetti from 'canvas-confetti';
 import { api } from '../lib/api';
 import { getIndustryCatalogMeta } from '../lib/industryCatalog';
 import { ShoppingBag, Plus, Minus, CheckCircle2, Sparkles } from 'lucide-react';
@@ -102,6 +103,13 @@ export default function BusinessCatalogSection({ business, user }: Props) {
         setOrderSuccess(res.data);
         setCart({});
         setLocationNote('');
+        try {
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+          });
+        } catch {}
       } else {
         setOrderError(res.error?.message || 'Could not submit request.');
       }
