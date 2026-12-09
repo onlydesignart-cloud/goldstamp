@@ -130,10 +130,10 @@ export default function ClientCatalogPage() {
         onSubmit={handleAddItem}
         className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs"
       >
-        <h2 className="text-sm font-bold text-slate-900">Add New Item / Service</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <h2 className="text-sm font-bold text-slate-900">Add New Item</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Item / Service Name</label>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Item Name</label>
             <input
               type="text"
               required
