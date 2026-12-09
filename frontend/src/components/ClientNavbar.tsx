@@ -64,6 +64,13 @@ export const ClientNavbar: React.FC = () => {
               <span>Catalog</span>
             </Link>
             <Link
+              href="/client/table-qr"
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>Tables</span>
+            </Link>
+            <Link
               href="/client/orders"
               className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
             >

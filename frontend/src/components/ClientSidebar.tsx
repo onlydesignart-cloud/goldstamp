@@ -42,6 +42,7 @@ export const ClientSidebar: React.FC = () => {
     { label: 'Overview', href: '/client/dashboard', icon: LayoutDashboard },
     { label: 'Loyalty Reward', href: '/client/campaigns', icon: Megaphone },
     { label: 'Menu / Catalog', href: '/client/catalog', icon: BookOpen },
+    { label: 'Table Menu QRs', href: '/client/table-qr', icon: QrCode },
     { label: 'Live Orders', href: '/client/orders', icon: ShoppingBag },
     { label: 'Dynamic QR Kiosk', href: '/client/qr', icon: QrCode },
     { label: 'Redemptions', href: '/client/redemptions', icon: CheckCircle2 },
