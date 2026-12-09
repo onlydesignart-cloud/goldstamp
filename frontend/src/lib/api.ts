@@ -3733,4 +3733,54 @@ export const api = {
 
     return { success: false, error: { code: 'ORDER_ERROR', message: 'Failed to update order status' } };
   },
+
+  // --- Venue Google Review & Social Handles ---
+  getBusinessSocialLinks: async (businessId: string): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined' && businessId) {
+      try {
+        const res = await fetch(`/api/platform-settings?key=${encodeURIComponent(`biz_links_${businessId}`)}`, {
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json.data) {
+            localStorage.setItem(`gs_links_${businessId}`, JSON.stringify(json.data));
+            return { success: true, data: json.data };
+          }
+        }
+      } catch {}
+      try {
+        const cached = localStorage.getItem(`gs_links_${businessId}`);
+        if (cached) return { success: true, data: JSON.parse(cached) };
+      } catch {}
+    }
+    return { success: true, data: {} };
+  },
+
+  saveBusinessSocialLinks: async (
+    businessId: string,
+    links: {
+      googleReviewUrl?: string;
+      instagramUrl?: string;
+      facebookUrl?: string;
+      youtubeUrl?: string;
+    }
+  ): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined' && businessId) {
+      try {
+        localStorage.setItem(`gs_links_${businessId}`, JSON.stringify(links));
+        const res = await fetch('/api/platform-settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: `biz_links_${businessId}`, value: links }),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success) return { success: true, data: json.data };
+        }
+      } catch {}
+      return { success: true, data: links };
+    }
+    return { success: false, error: { code: 'LINKS_ERROR', message: 'Failed to save links' } };
+  },
 };

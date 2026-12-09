@@ -18,6 +18,10 @@ export default function ClientProfilePage() {
   const [state, setState] = useState('');
   const [logo, setLogo] = useState('');
   const [coverImage, setCoverImage] = useState('');
+  const [googleReviewUrl, setGoogleReviewUrl] = useState('');
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [facebookUrl, setFacebookUrl] = useState('');
+  const [youtubeUrl, setYoutubeUrl] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -39,6 +43,13 @@ export default function ClientProfilePage() {
           setLogo(b.logo || '');
           setCoverImage(b.coverImage || '');
         }
+        const linksRes = await api.getBusinessSocialLinks(business.id);
+        if (linksRes.success && linksRes.data) {
+          setGoogleReviewUrl(linksRes.data.googleReviewUrl || '');
+          setInstagramUrl(linksRes.data.instagramUrl || '');
+          setFacebookUrl(linksRes.data.facebookUrl || '');
+          setYoutubeUrl(linksRes.data.youtubeUrl || '');
+        }
       } catch (err) {
         console.error('Failed to load business info:', err);
       }
@@ -53,18 +64,26 @@ export default function ClientProfilePage() {
     setSaved(false);
 
     try {
-      const res = await api.updateBusiness(business.id, {
-        name,
-        description,
-        phone,
-        email,
-        website,
-        address,
-        city,
-        state,
-        logo,
-        coverImage,
-      });
+      const [res] = await Promise.all([
+        api.updateBusiness(business.id, {
+          name,
+          description,
+          phone,
+          email,
+          website,
+          address,
+          city,
+          state,
+          logo,
+          coverImage,
+        }),
+        api.saveBusinessSocialLinks(business.id, {
+          googleReviewUrl: googleReviewUrl.trim(),
+          instagramUrl: instagramUrl.trim(),
+          facebookUrl: facebookUrl.trim(),
+          youtubeUrl: youtubeUrl.trim(),
+        }),
+      ]);
 
       if (res.success) {
         setSaved(true);
@@ -179,6 +198,59 @@ export default function ClientProfilePage() {
               aspectRatio="video"
               hint="Wide banner (1200x600px). Displays in discovery."
             />
+          </div>
+
+          {/* Google Review & Social Handles */}
+          <div className="pt-4 border-t border-slate-100 space-y-4">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Google Review &amp; Social Media Links</h2>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Customers scanning your QR code can rate you on Google or follow your social pages with 1 tap.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Google Review Link</label>
+                <input
+                  type="url"
+                  value={googleReviewUrl}
+                  onChange={(e) => setGoogleReviewUrl(e.target.value)}
+                  placeholder="https://g.page/r/.../review"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Instagram Profile URL</label>
+                <input
+                  type="url"
+                  value={instagramUrl}
+                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  placeholder="https://instagram.com/yourvenue"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Facebook Page URL</label>
+                <input
+                  type="url"
+                  value={facebookUrl}
+                  onChange={(e) => setFacebookUrl(e.target.value)}
+                  placeholder="https://facebook.com/yourvenue"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                />
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">YouTube Channel URL</label>
+                <input
+                  type="url"
+                  value={youtubeUrl}
+                  onChange={(e) => setYoutubeUrl(e.target.value)}
+                  placeholder="https://youtube.com/@yourvenue"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="pt-4 flex items-center justify-between border-t border-slate-100">

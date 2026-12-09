@@ -22,6 +22,11 @@ import {
   Tag,
   BadgeCheck,
   X,
+  Star,
+  Instagram,
+  Facebook,
+  Youtube,
+  ExternalLink,
 } from 'lucide-react';
 
 export default function BusinessProfilePage() {
@@ -35,6 +40,7 @@ export default function BusinessProfilePage() {
   const [membership, setMembership] = useState<any>(null);
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const [socialLinks, setSocialLinks] = useState<any>({});
 
   useEffect(() => {
     async function load() {
@@ -49,6 +55,12 @@ export default function BusinessProfilePage() {
           // Select first active campaign by default
           if (bizData.campaigns && bizData.campaigns.length > 0) {
             setSelectedCampaignId(bizData.campaigns[0].id);
+          }
+
+          // Load venue Google Review & social links
+          const linksRes = await api.getBusinessSocialLinks(bizData.id);
+          if (linksRes.success && linksRes.data) {
+            setSocialLinks(linksRes.data);
           }
 
           // Check if current user is member
@@ -246,6 +258,60 @@ export default function BusinessProfilePage() {
               <span>Visit Cooldown: {business.cooldownMinutes || 30} mins</span>
             </span>
           </div>
+
+          {/* Google Review & Social Follow Bar */}
+          {(socialLinks.googleReviewUrl ||
+            socialLinks.instagramUrl ||
+            socialLinks.facebookUrl ||
+            socialLinks.youtubeUrl) && (
+            <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+              {socialLinks.googleReviewUrl && (
+                <a
+                  href={socialLinks.googleReviewUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition"
+                >
+                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  <span>Rate Us on Google</span>
+                  <ExternalLink className="w-3 h-3 text-amber-700" />
+                </a>
+              )}
+              {socialLinks.instagramUrl && (
+                <a
+                  href={socialLinks.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-xs font-bold transition"
+                >
+                  <Instagram className="w-3.5 h-3.5" />
+                  <span>Follow on Instagram</span>
+                </a>
+              )}
+              {socialLinks.facebookUrl && (
+                <a
+                  href={socialLinks.facebookUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-bold transition"
+                >
+                  <Facebook className="w-3.5 h-3.5" />
+                  <span>Facebook</span>
+                </a>
+              )}
+              {socialLinks.youtubeUrl && (
+                <a
+                  href={socialLinks.youtubeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-bold transition"
+                >
+                  <Youtube className="w-3.5 h-3.5" />
+                  <span>YouTube</span>
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
