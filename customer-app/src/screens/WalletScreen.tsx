@@ -127,6 +127,18 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ onNavigateToScan, on
             <View style={styles.rewardStrip}>
               <Text style={styles.rewardLabel}>REWARD ON {activeCard.targetStamps} VISITS</Text>
               <Text style={styles.rewardTitle}>{activeCard.rewardTitle}</Text>
+              {(activeCard.startDate || activeCard.endDate) ? (
+                <Text style={styles.validityText}>
+                  Valid:{' '}
+                  {activeCard.startDate
+                    ? new Date(activeCard.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Today'}{' '}
+                  –{' '}
+                  {activeCard.endDate
+                    ? new Date(activeCard.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Ongoing'}
+                </Text>
+              ) : null}
             </View>
 
             {/* Stamp Slots Matrix */}
@@ -383,6 +395,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#0F172A',
+  },
+  validityText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#B45309',
+    marginTop: 4,
   },
   slotsGrid: {
     flexDirection: 'row',

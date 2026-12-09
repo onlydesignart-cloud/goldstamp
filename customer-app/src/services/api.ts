@@ -402,6 +402,8 @@ export const CustomerApi = {
                   targetStamps,
                   totalVisits: effectiveVisits,
                   lastVisitAt,
+                  startDate: c.startDate,
+                  endDate: c.endDate,
                 });
               }
             }
@@ -512,6 +514,8 @@ export const CustomerApi = {
                 type: (c.type === 'VISIT' ? 'VISIT' : 'STAMP') as 'STAMP' | 'VISIT',
                 targetStamps,
                 rewardTitle,
+                startDate: c.startDate,
+                endDate: c.endDate,
               };
             });
 

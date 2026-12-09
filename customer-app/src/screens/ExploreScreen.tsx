@@ -202,6 +202,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({ onJoinSuccess }) =
                         <Text style={styles.rewardTitle} numberOfLines={2}>
                           {primaryCampaign.rewardTitle}
                         </Text>
+                        {(primaryCampaign.startDate || primaryCampaign.endDate) ? (
+                          <Text style={{ fontSize: 11, fontWeight: '600', color: '#B45309', marginTop: 3 }}>
+                            Valid:{' '}
+                            {primaryCampaign.startDate
+                              ? new Date(primaryCampaign.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                              : 'Today'}{' '}
+                            –{' '}
+                            {primaryCampaign.endDate
+                              ? new Date(primaryCampaign.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+                              : 'Ongoing'}
+                          </Text>
+                        ) : null}
                       </View>
                     </View>
                   </View>

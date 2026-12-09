@@ -21,6 +21,8 @@ export interface Campaign {
   type: 'STAMP' | 'VISIT';
   targetStamps: number;
   rewardTitle: string;
+  startDate?: string;
+  endDate?: string | null;
 }
 
 export interface LoyaltyCard {
@@ -38,6 +40,8 @@ export interface LoyaltyCard {
   targetStamps: number;
   totalVisits: number;
   lastVisitAt?: string;
+  startDate?: string;
+  endDate?: string | null;
 }
 
 export interface RewardVoucher {
