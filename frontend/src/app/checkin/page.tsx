@@ -6,6 +6,7 @@ import Link from 'next/link';
 import confetti from 'canvas-confetti';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
+import { notifyStampOrReward } from '../../lib/notifications';
 import {
   QrCode,
   CheckCircle2,
@@ -182,6 +183,17 @@ function CheckInContent() {
         } catch {
           // Non-blocking
         }
+
+        // Trigger free PWA browser notification & email alert if reward unlocked
+        notifyStampOrReward({
+          userEmail: user?.email,
+          userName: user?.name,
+          businessName: res.data.business?.name,
+          currentStamps: res.data.currentStamps,
+          milestoneTarget: res.data.milestoneTarget,
+          rewardTitle: res.data.unlockedReward?.title || res.data.reward?.title,
+          rewardUnlocked: Boolean(res.data.rewardUnlocked || (res.data.currentStamps >= res.data.milestoneTarget)),
+        });
       } else {
         setError(res.error?.message || 'Check-in failed. Please verify the QR code and try again.');
       }

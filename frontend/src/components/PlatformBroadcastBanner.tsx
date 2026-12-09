@@ -1,29 +1,53 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '../lib/auth-context';
 import { api } from '../lib/api';
-import { Radio, X, ArrowLeft, ShieldAlert, Sparkles } from 'lucide-react';
+import { Radio, X, ArrowLeft, ShieldAlert } from 'lucide-react';
 
 export default function PlatformBroadcastBanner() {
+  const pathname = usePathname();
   const { isImpersonating, business, user, stopImpersonation } = useAuth();
   const [broadcast, setBroadcast] = useState<any>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissedMessage, setDismissedMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
     async function loadSettings() {
       try {
         const res = await api.getPlatformSettings();
-        if (res.success && res.data?.broadcast) {
+        if (active && res.success && res.data?.broadcast) {
           setBroadcast(res.data.broadcast);
         }
-      } catch (err) {
+      } catch {
         // Fallback or offline
       }
     }
     loadSettings();
-  }, []);
+
+    const handleSettingsUpdate = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (detail?.broadcast) {
+        setBroadcast(detail.broadcast);
+        setDismissedMessage(null);
+      } else {
+        loadSettings();
+      }
+    };
+
+    window.addEventListener('goldstamp-settings-updated', handleSettingsUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('goldstamp-settings-updated', handleSettingsUpdate);
+    };
+  }, [pathname]);
+
+  if (pathname === '/vault-master-gs-8821/login') {
+    return null;
+  }
+
+  const isDismissed = Boolean(broadcast?.message && dismissedMessage === broadcast.message);
 
   return (
     <>
@@ -52,7 +76,7 @@ export default function PlatformBroadcastBanner() {
       )}
 
       {/* 2. Platform Broadcast Announcement */}
-      {broadcast?.enabled && !dismissed && broadcast?.message && (
+      {broadcast?.enabled && !isDismissed && broadcast?.message && (
         <div className="bg-amber-500 text-slate-950 text-xs font-bold px-4 py-2 flex items-center justify-between shadow-md relative z-40 animate-fade-in">
           <div className="flex items-center gap-2 mx-auto truncate max-w-4xl">
             <span className="w-2 h-2 rounded-full bg-slate-950 animate-ping shrink-0" />
@@ -61,7 +85,7 @@ export default function PlatformBroadcastBanner() {
           </div>
 
           <button
-            onClick={() => setDismissed(true)}
+            onClick={() => setDismissedMessage(broadcast.message)}
             className="p-1 rounded-md hover:bg-amber-600 text-slate-950 transition shrink-0 ml-2"
             title="Dismiss notice"
           >

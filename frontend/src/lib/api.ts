@@ -251,14 +251,14 @@ export const api = {
             message: 'Login successful',
           };
         }
-      } catch {}
+      } catch { }
     }
 
     // 3. Local fallback
     return asyncWrap(() => {
       const user = mockStore.getUserByEmail(email);
       if (!user) throw new Error('Account with this email does not exist');
-      
+
       const token = `jwt_${user.id}_${Date.now()}`;
       const business = (user.role === 'BUSINESS_OWNER' || user.role === 'BUSINESS_STAFF')
         ? mockStore.getBusinessByOwnerId(user.id)
@@ -1180,7 +1180,7 @@ export const api = {
                 'goldstamp_merchant_business',
                 JSON.stringify({ ...parsed, ...updatedBiz, settings: data.settings || parsed?.settings })
               );
-            } catch {}
+            } catch { }
             return { ...updatedBiz, settings: data.settings };
           }
         } catch (err) {
@@ -1611,7 +1611,7 @@ export const api = {
     }, 'Campaign created successfully');
   },
 
-    updateCampaignBanner: async (campaignId: string, bannerImage: string): Promise<ApiResponse<any>> => {
+  updateCampaignBanner: async (campaignId: string, bannerImage: string): Promise<ApiResponse<any>> => {
     if (typeof window !== 'undefined') {
       try {
         const supabase = createClient();
@@ -1775,7 +1775,7 @@ export const api = {
             try {
               const { data: brCheck } = await supabase.from('BusinessBranch').select('id').eq('id', options.branchId).limit(1);
               if (brCheck && brCheck.length > 0) safeBranchId = options.branchId;
-            } catch {}
+            } catch { }
           }
 
           let safeCampId: string | null = null;
@@ -1783,7 +1783,7 @@ export const api = {
             try {
               const { data: campCheck } = await supabase.from('Campaign').select('id').eq('id', options.campaignId).limit(1);
               if (campCheck && campCheck.length > 0) safeCampId = options.campaignId;
-            } catch {}
+            } catch { }
           }
 
           const qrId = `qr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
@@ -1827,7 +1827,7 @@ export const api = {
           expiresAt,
           isUsed: false,
         });
-      } catch {}
+      } catch { }
 
       // 4. Generate QR Canvas Image
       let qrDataUrl = '';
@@ -1967,7 +1967,7 @@ export const api = {
                     cooldownMinutes = bData.cooldownMinutes;
                   }
                 }
-              } catch {}
+              } catch { }
             }
 
             // Anti-Fraud 3: Strict 1 Stamp Per Day / Cooldown Enforcement (BEFORE burning QR)
@@ -2121,7 +2121,7 @@ export const api = {
             // I. Also update local mockStore on device so wallet immediately reflects the stamp
             try {
               mockStore.updateCustomerStamps(activeCustId, bizId, currentStamps, currentVisits, currentPoints);
-            } catch {}
+            } catch { }
 
             // J. Dispatch real-time Soundbox & celebration event for counter kiosks
             if (typeof window !== 'undefined') {
@@ -2668,11 +2668,11 @@ export const api = {
             user: l.user || { name: 'Customer Patron', email: 'guest@example.com' },
             campaign: activeCamp
               ? {
-                  id: activeCamp.id,
-                  name: activeCamp.name,
-                  type: activeCamp.type,
-                  rewardTitle: activeCamp.rules?.[0]?.rewardValue || activeCamp.rewards?.[0]?.title || 'Milestone Reward',
-                }
+                id: activeCamp.id,
+                name: activeCamp.name,
+                type: activeCamp.type,
+                rewardTitle: activeCamp.rules?.[0]?.rewardValue || activeCamp.rewards?.[0]?.title || 'Milestone Reward',
+              }
               : null,
             totalVisits: Number(l.totalVisits) || 0,
             totalStamps: Number(l.totalStamps) || 0,
@@ -2731,7 +2731,7 @@ export const api = {
     return asyncWrap(() => {
       const db = mockStore.getRaw();
       const staffUserId = `usr_staff_${Date.now()}`;
-      
+
       // 1. Create or link user record so staff can actually log in
       let existingUser = db.users.find((u) => u.email.toLowerCase() === data.email.toLowerCase());
       if (!existingUser) {
@@ -3080,13 +3080,13 @@ export const api = {
         if (!error && dbBiz) {
           const filtered = search
             ? dbBiz.filter(
-                (b: any) =>
-                  b.name?.toLowerCase().includes(search) ||
-                  b.city?.toLowerCase().includes(search) ||
-                  b.email?.toLowerCase().includes(search) ||
-                  b.owner?.name?.toLowerCase().includes(search) ||
-                  b.owner?.phone?.includes(search)
-              )
+              (b: any) =>
+                b.name?.toLowerCase().includes(search) ||
+                b.city?.toLowerCase().includes(search) ||
+                b.email?.toLowerCase().includes(search) ||
+                b.owner?.name?.toLowerCase().includes(search) ||
+                b.owner?.phone?.includes(search)
+            )
             : dbBiz;
           return { success: true, data: filtered };
         }
@@ -3150,7 +3150,7 @@ export const api = {
         if (!error && data) {
           return { success: true, data, message: `Business status updated to ${status}` };
         }
-      } catch {}
+      } catch { }
     }
     return asyncWrap(() => mockStore.updateBusinessStatus(id, status), `Business status updated to ${status}`);
   },
@@ -3176,11 +3176,11 @@ export const api = {
         if (!error && dbUsers) {
           const filtered = search
             ? dbUsers.filter(
-                (u: any) =>
-                  u.name?.toLowerCase().includes(search) ||
-                  u.email?.toLowerCase().includes(search) ||
-                  u.phone?.includes(search)
-              )
+              (u: any) =>
+                u.name?.toLowerCase().includes(search) ||
+                u.email?.toLowerCase().includes(search) ||
+                u.phone?.includes(search)
+            )
             : dbUsers;
           return { success: true, data: filtered };
         }
@@ -3202,7 +3202,7 @@ export const api = {
           .select('*')
           .maybeSingle();
         if (!error && data) return { success: true, data };
-      } catch {}
+      } catch { }
     }
     return asyncWrap(() => {
       const db = mockStore.getRaw();
@@ -3230,7 +3230,7 @@ export const api = {
           .order('createdAt', { ascending: false })
           .limit(200);
         if (!error && data) return { success: true, data };
-      } catch {}
+      } catch { }
     }
     return asyncWrap(() => mockStore.getRaw().visits);
   },
@@ -3245,17 +3245,54 @@ export const api = {
           .order('createdAt', { ascending: false })
           .limit(200);
         if (!error && data) return { success: true, data };
-      } catch {}
+      } catch { }
     }
     return asyncWrap(() => mockStore.getAllVisitsEnriched());
   },
 
   getPlatformSettings: async (): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/platform-settings', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json?.data) {
+            mockStore.updatePlatformSettings(json.data);
+            return { success: true, data: json.data };
+          }
+        }
+      } catch {
+        // Fallback to local mockStore
+      }
+    }
     return asyncWrap(() => mockStore.getPlatformSettings());
   },
 
   updatePlatformSettings: async (settings: any): Promise<ApiResponse<any>> => {
-    return asyncWrap(() => mockStore.updatePlatformSettings(settings), 'Platform settings updated successfully');
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/platform-settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(settings),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json?.data) {
+            mockStore.updatePlatformSettings(json.data);
+            window.dispatchEvent(new CustomEvent('goldstamp-settings-updated', { detail: json.data }));
+            return { success: true, data: json.data, message: 'Platform settings updated successfully' };
+          }
+        }
+      } catch {
+        // Fallback to local mockStore
+      }
+    }
+    const localRes = await asyncWrap(() => mockStore.updatePlatformSettings(settings), 'Platform settings updated successfully');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('goldstamp-settings-updated', { detail: settings }));
+    }
+    return localRes;
   },
 
   resetPlatformData: async (): Promise<ApiResponse<any>> => {
@@ -3272,7 +3309,7 @@ export const api = {
           .order('claimedAt', { ascending: false })
           .limit(200);
         if (!error && data) return { success: true, data };
-      } catch {}
+      } catch { }
     }
     return asyncWrap(() => mockStore.getRaw().redemptions);
   },
@@ -3298,8 +3335,8 @@ export const api = {
               planId === 'plan_starter'
                 ? 'Starter Free'
                 : planId === 'plan_enterprise'
-                ? 'Enterprise'
-                : 'Growth Pro';
+                  ? 'Enterprise'
+                  : 'Growth Pro';
             const monthlyEquivalent =
               planId === 'plan_starter' ? 0 : planId === 'plan_enterprise' ? 2499 : 999;
 
