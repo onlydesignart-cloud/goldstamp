@@ -76,9 +76,29 @@ export default function ClientTableQrPage() {
   const { business } = useAuth();
   const [tableCount, setTableCount] = useState<number>(6);
   const [labelPrefix, setLabelPrefix] = useState<string>('Table');
+  const [qrBaseUrl, setQrBaseUrl] = useState<string>('');
   const [qrCards, setQrCards] = useState<TableQrCardData[]>([]);
   const [generating, setGenerating] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const origin = window.location.origin;
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      fetch('/api/lan-ip')
+        .then((r) => r.json())
+        .then((j) => {
+          if (j?.lanIp) {
+            setQrBaseUrl(`http://${j.lanIp}:${window.location.port || '3000'}`);
+          } else {
+            setQrBaseUrl(origin);
+          }
+        })
+        .catch(() => setQrBaseUrl(origin));
+    } else {
+      setQrBaseUrl(origin);
+    }
+  }, []);
 
   useEffect(() => {
     if (!business?.id || typeof window === 'undefined') return;
@@ -93,7 +113,7 @@ export default function ClientTableQrPage() {
   }, [business?.id]);
 
   useEffect(() => {
-    if (!business?.slug || typeof window === 'undefined') return;
+    if (!business?.slug || !qrBaseUrl || typeof window === 'undefined') return;
     const safeCount = Math.max(1, Math.min(50, Number(tableCount) || 1));
     const prefix = (labelPrefix || 'Table').trim();
 
@@ -108,11 +128,11 @@ export default function ClientTableQrPage() {
     setGenerating(true);
 
     async function buildAll() {
-      const origin = window.location.origin;
+      const cleanBase = qrBaseUrl.replace(/\/+$/, '');
       const list: TableQrCardData[] = [];
       for (let i = 1; i <= safeCount; i++) {
         const label = `${prefix} ${i}`;
-        const url = `${origin}/menu/${business?.slug}?table=${encodeURIComponent(label)}`;
+        const url = `${cleanBase}/menu/${business?.slug}?table=${encodeURIComponent(label)}`;
         const dataUrl = await renderPrintableTableQr(business?.name || 'GoldStamp Venue', label, url);
         if (!active) return;
         list.push({ tableNumber: i, label, url, dataUrl });
@@ -127,7 +147,7 @@ export default function ClientTableQrPage() {
     return () => {
       active = false;
     };
-  }, [business?.id, business?.slug, business?.name, tableCount, labelPrefix]);
+  }, [business?.id, business?.slug, business?.name, tableCount, labelPrefix, qrBaseUrl]);
 
   const handleCopy = (url: string, idx: number) => {
     navigator.clipboard.writeText(url);
@@ -182,8 +202,8 @@ export default function ClientTableQrPage() {
       </div>
 
       {/* Generator Controls */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-end gap-4 shadow-xs">
-        <div className="flex-1">
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 shadow-xs">
+        <div>
           <label className="block text-xs font-bold text-slate-800 mb-1">
             How many tables / stations?
           </label>
@@ -197,9 +217,9 @@ export default function ClientTableQrPage() {
           />
         </div>
 
-        <div className="flex-1">
+        <div>
           <label className="block text-xs font-bold text-slate-800 mb-1">
-            Label Prefix (Table / Court / Chair / Booth)
+            Label Prefix (Table / Court / Chair)
           </label>
           <input
             type="text"
@@ -207,6 +227,19 @@ export default function ClientTableQrPage() {
             onChange={(e) => setLabelPrefix(e.target.value)}
             placeholder="Table"
             className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-800 mb-1">
+            QR Base URL (For Phone Scan)
+          </label>
+          <input
+            type="text"
+            value={qrBaseUrl}
+            onChange={(e) => setQrBaseUrl(e.target.value)}
+            placeholder="https://goldstamp.vercel.app"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20"
           />
         </div>
       </div>
