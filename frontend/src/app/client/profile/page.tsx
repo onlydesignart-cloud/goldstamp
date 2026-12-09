@@ -5,6 +5,7 @@ import { useAuth } from '../../../lib/auth-context';
 import { api } from '../../../lib/api';
 import { Building2, Save, CheckCircle2, MapPin, Globe, Phone, Mail } from 'lucide-react';
 import { ImageUploader } from '../../../components/ImageUploader';
+import { GoogleIcon, InstagramIcon, FacebookIcon, YouTubeIcon } from '../../../components/BrandIcons';
 
 export default function ClientProfilePage() {
   const { business, refreshProfile } = useAuth();
@@ -211,7 +212,10 @@ export default function ClientProfilePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Google Review Link</label>
+                <label className="font-semibold text-slate-700 flex items-center gap-1.5 mb-1">
+                  <GoogleIcon className="w-3.5 h-3.5" />
+                  <span>Google Review Link</span>
+                </label>
                 <input
                   type="url"
                   value={googleReviewUrl}
@@ -221,7 +225,10 @@ export default function ClientProfilePage() {
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Instagram Profile URL</label>
+                <label className="font-semibold text-slate-700 flex items-center gap-1.5 mb-1">
+                  <InstagramIcon className="w-3.5 h-3.5" />
+                  <span>Instagram Profile URL</span>
+                </label>
                 <input
                   type="url"
                   value={instagramUrl}
@@ -231,7 +238,10 @@ export default function ClientProfilePage() {
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">Facebook Page URL</label>
+                <label className="font-semibold text-slate-700 flex items-center gap-1.5 mb-1">
+                  <FacebookIcon className="w-3.5 h-3.5" />
+                  <span>Facebook Page URL</span>
+                </label>
                 <input
                   type="url"
                   value={facebookUrl}
@@ -241,7 +251,10 @@ export default function ClientProfilePage() {
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-700 block mb-1">YouTube Channel URL</label>
+                <label className="font-semibold text-slate-700 flex items-center gap-1.5 mb-1">
+                  <YouTubeIcon className="w-3.5 h-3.5" />
+                  <span>YouTube Channel URL</span>
+                </label>
                 <input
                   type="url"
                   value={youtubeUrl}
