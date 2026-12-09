@@ -35,7 +35,6 @@ export const ClientSidebar: React.FC = () => {
     { label: 'Live Orders', href: '/client/orders', icon: ShoppingBag },
     { label: 'Dynamic QR Kiosk', href: '/client/qr', icon: QrCode },
     { label: 'Redemptions', href: '/client/redemptions', icon: CheckCircle2 },
-    { label: 'Visits Ledger', href: '/client/visits', icon: Footprints },
     { label: 'Customers', href: '/client/customers', icon: Users },
   ];
 
@@ -47,13 +46,10 @@ export const ClientSidebar: React.FC = () => {
     { label: 'Live Orders', href: '/client/orders', icon: ShoppingBag },
     { label: 'Dynamic QR Kiosk', href: '/client/qr', icon: QrCode },
     { label: 'Redemptions', href: '/client/redemptions', icon: CheckCircle2 },
-    { label: 'Visits Ledger', href: '/client/visits', icon: Footprints },
     { label: 'Customers', href: '/client/customers', icon: Users },
     { label: 'Reviews', href: '/client/reviews', icon: Star },
-    { label: 'Staff Logins', href: '/client/staff', icon: UserCheck },
     { label: 'Subscription', href: '/client/subscription', icon: CreditCard },
-    { label: 'Settings', href: '/client/settings', icon: Settings },
-    { label: 'Business Profile', href: '/client/profile', icon: Building2 },
+    { label: 'Merchant Settings', href: '/client/profile', icon: Settings },
   ];
 
   const links = isStaff ? staffLinks : ownerLinks;

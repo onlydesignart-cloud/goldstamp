@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../lib/auth-context';
 import { api } from '../../../lib/api';
-import { Building2, Save, CheckCircle2, MapPin, Globe, Phone, Mail } from 'lucide-react';
+import { Building2, Save, CheckCircle2, MapPin, Globe, Phone, Mail, ShieldCheck } from 'lucide-react';
 import { ImageUploader } from '../../../components/ImageUploader';
 import { GoogleIcon, InstagramIcon, FacebookIcon, YouTubeIcon } from '../../../components/BrandIcons';
 
@@ -23,6 +23,7 @@ export default function ClientProfilePage() {
   const [instagramUrl, setInstagramUrl] = useState('');
   const [facebookUrl, setFacebookUrl] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [cooldownMinutes, setCooldownMinutes] = useState<number>(1440);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -43,6 +44,9 @@ export default function ClientProfilePage() {
           setState(b.state || '');
           setLogo(b.logo || '');
           setCoverImage(b.coverImage || '');
+          if (typeof b.cooldownMinutes === 'number') {
+            setCooldownMinutes(b.cooldownMinutes);
+          }
         }
         const linksRes = await api.getBusinessSocialLinks(business.id);
         if (linksRes.success && linksRes.data) {
@@ -77,6 +81,7 @@ export default function ClientProfilePage() {
           state,
           logo,
           coverImage,
+          cooldownMinutes,
         }),
         api.saveBusinessSocialLinks(business.id, {
           googleReviewUrl: googleReviewUrl.trim(),
@@ -101,9 +106,9 @@ export default function ClientProfilePage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Business Profile</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Merchant Settings</h1>
         <p className="text-xs text-slate-500 mt-1">
-          Manage your public storefront, logo, cover image, and contact information.
+          Manage your venue profile, 1 Stamp Per Day anti-fraud rule, Google Review link, and social handles.
         </p>
       </div>
 
@@ -263,6 +268,33 @@ export default function ClientProfilePage() {
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                 />
               </div>
+            </div>
+          </div>
+
+          {/* Stamp Anti-Fraud Rule (1 Stamp Per Day Lock) */}
+          <div className="pt-4 border-t border-slate-100 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <ShieldCheck className="w-4 h-4 text-amber-600" />
+              <span>Stamp Security Rule</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-slate-900">1 Stamp Per Day Lock</div>
+                <div className="text-[11px] text-slate-600 mt-0.5">
+                  Allows a customer to collect at most 1 stamp per calendar day at your venue.
+                </div>
+              </div>
+              <label className="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={cooldownMinutes >= 1440}
+                  onChange={(e) => setCooldownMinutes(e.target.checked ? 1440 : 30)}
+                  className="w-4 h-4 accent-amber-500 rounded"
+                />
+                <span className="text-xs font-bold text-slate-800">
+                  {cooldownMinutes >= 1440 ? 'Enabled (1/Day)' : '30 Min Cooldown'}
+                </span>
+              </label>
             </div>
           </div>
 
