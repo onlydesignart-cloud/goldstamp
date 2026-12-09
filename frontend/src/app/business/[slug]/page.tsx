@@ -312,6 +312,42 @@ export default function BusinessProfilePage() {
         </div>
       </div>
 
+      {/* Prominent "What You'll Get" Reward Showcase */}
+      <section className="bg-gradient-to-r from-amber-50 via-white to-amber-50/70 border border-amber-300 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          {activeCampaign?.bannerImage ? (
+            <img
+              src={activeCampaign.bannerImage}
+              alt={rewardTitle}
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-amber-200 shrink-0 shadow-xs"
+            />
+          ) : (
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
+              <Gift className="w-7 h-7" />
+            </div>
+          )}
+          <div className="min-w-0">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
+              Reward on {campaignTargetStamps} Visits
+            </span>
+            <h2 className="text-lg sm:text-2xl font-black text-slate-950 mt-1.5 leading-snug">
+              Get: {rewardTitle}
+            </h2>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Collect {campaignTargetStamps} digital stamps at {business.name} to unlock this reward.
+            </p>
+          </div>
+        </div>
+
+        <Link
+          href={isJoined ? '/checkin' : '/register'}
+          className="w-full sm:w-auto shrink-0 px-5 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-900 text-amber-400 font-bold text-xs flex items-center justify-center gap-2 transition"
+        >
+          <QrCode className="w-4 h-4" />
+          <span>{isJoined ? 'Scan Counter QR' : 'Collect Stamps'}</span>
+        </Link>
+      </section>
+
       {/* MULTIPLE CAMPAIGNS SELECTOR & SHOWCASE */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

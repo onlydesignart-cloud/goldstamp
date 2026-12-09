@@ -1655,24 +1655,59 @@ export const api = {
               })
               .eq('id', campId);
 
-            await supabase
+            const { data: existingRule } = await supabase
               .from('CampaignRule')
-              .update({
+              .select('id')
+              .eq('campaignId', campId)
+              .limit(1);
+
+            if (existingRule && existingRule.length > 0) {
+              await supabase
+                .from('CampaignRule')
+                .update({
+                  conditionValue: targetNum,
+                  rewardType: data.rewardType,
+                  rewardValue: cleanReward,
+                })
+                .eq('campaignId', campId);
+            } else {
+              await supabase.from('CampaignRule').insert({
+                id: `rule_${Date.now()}`,
+                campaignId: campId,
+                conditionType: 'STAMP_COUNT',
                 conditionValue: targetNum,
                 rewardType: data.rewardType,
                 rewardValue: cleanReward,
-              })
-              .eq('campaignId', campId);
+              });
+            }
 
-            await supabase
+            const { data: existingReward } = await supabase
               .from('Reward')
-              .update({
+              .select('id')
+              .eq('campaignId', campId)
+              .limit(1);
+
+            if (existingReward && existingReward.length > 0) {
+              await supabase
+                .from('Reward')
+                .update({
+                  title: cleanReward,
+                  type: data.rewardType,
+                  value: cleanReward,
+                  updatedAt: new Date().toISOString(),
+                })
+                .eq('campaignId', campId);
+            } else {
+              await supabase.from('Reward').insert({
+                id: `rwd_${Date.now()}`,
+                campaignId: campId,
                 title: cleanReward,
                 type: data.rewardType,
                 value: cleanReward,
+                isActive: true,
                 updatedAt: new Date().toISOString(),
-              })
-              .eq('campaignId', campId);
+              });
+            }
 
             return { id: campId, targetStamps: targetNum, rewardTitle: cleanReward, rewardType: data.rewardType, bannerImage: data.bannerImage };
           }

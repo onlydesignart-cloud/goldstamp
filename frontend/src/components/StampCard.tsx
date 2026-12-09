@@ -105,10 +105,10 @@ export const StampCard: React.FC<StampCardProps> = ({
 
         {/* Campaign Reward Banner */}
         <div className="mt-3.5 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs gap-2">
-          <div className="text-slate-300 flex items-center gap-1.5 min-w-0 flex-1 truncate">
+          <div className="bg-amber-500/15 border border-amber-500/30 rounded-xl px-2.5 py-1.5 text-amber-200 flex items-center gap-1.5 min-w-0 flex-1">
             <Gift className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="text-slate-400 font-medium">Reward:</span>
-            <span className="font-bold text-slate-100 truncate">{rewardTitle}</span>
+            <span className="text-amber-300/90 font-semibold shrink-0">You Get:</span>
+            <span className="font-black text-amber-300 truncate">{rewardTitle}</span>
           </div>
           <div className="shrink-0 text-right">
             {previewMode ? (
