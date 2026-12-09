@@ -55,7 +55,7 @@ async function renderPrintableTableQr(
 
       ctx.fillStyle = '#0F172A';
       ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('Scan for Digital Menu & Order', 300, 650);
+      ctx.fillText('Scan for Digital Menu & Offers', 300, 650);
 
       ctx.fillStyle = '#64748B';
       ctx.font = '18px sans-serif';

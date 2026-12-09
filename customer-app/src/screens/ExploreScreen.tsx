@@ -234,7 +234,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({ onJoinSuccess }) =
                       }
                     >
                       <Text style={{ fontSize: 12, fontWeight: '700', color: '#B45309' }}>
-                        View Menu &amp; Order
+                        View Digital Menu
                       </Text>
                     </TouchableOpacity>
                   </View>

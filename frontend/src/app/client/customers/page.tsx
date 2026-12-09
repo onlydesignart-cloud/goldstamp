@@ -21,7 +21,6 @@ import {
 export default function ClientCustomersPage() {
   const { business } = useAuth();
   const [customers, setCustomers] = useState<any[]>([]);
-  const [orders, setOrders] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'recent'>('all');
   const [selectedCampaign, setSelectedCampaign] = useState<string>('all');
@@ -47,15 +46,9 @@ export default function ClientCustomersPage() {
         if (search) query.set('search', search);
         if (filter !== 'all') query.set('filter', filter);
 
-        const [res, ordRes] = await Promise.all([
-          api.getBusinessCustomers(targetBizId, query.toString()),
-          api.getBusinessOrders(targetBizId),
-        ]);
+        const res = await api.getBusinessCustomers(targetBizId, query.toString());
         if (res.success && res.data) {
           setCustomers(res.data);
-        }
-        if (ordRes.success && Array.isArray(ordRes.data)) {
-          setOrders(ordRes.data);
         }
       } catch (err) {
         console.error('Failed to load customers:', err);
@@ -213,7 +206,6 @@ export default function ClientCustomersPage() {
                 <th className="px-6 py-3.5 text-center">Visits</th>
                 <th className="px-6 py-3.5 text-center">Stamps</th>
                 <th className="px-6 py-3.5 text-center">Points</th>
-                <th className="px-6 py-3.5">Order History</th>
                 <th className="px-6 py-3.5">Last Visit</th>
                 <th className="px-6 py-3.5">Joined</th>
               </tr>
@@ -222,7 +214,7 @@ export default function ClientCustomersPage() {
               {loading ? (
                 Array.from({ length: 3 }).map((_, i) => (
                   <tr key={i}>
-                    <td colSpan={9} className="px-6 py-4">
+                    <td colSpan={8} className="px-6 py-4">
                       <div className="h-7 bg-slate-100 rounded-xl animate-pulse"></div>
                     </td>
                   </tr>
@@ -299,33 +291,6 @@ export default function ClientCustomersPage() {
                       {/* Points */}
                       <td className="px-6 py-4 text-center font-mono font-semibold text-slate-700">
                         {c.totalPoints} pts
-                      </td>
-
-                      {/* Order History */}
-                      <td className="px-6 py-4 text-slate-600">
-                        {(() => {
-                          const custOrders = orders.filter(
-                            (o) =>
-                              (c.userId && o.userId === c.userId) ||
-                              (c.user?.email && o.customerEmail && o.customerEmail.toLowerCase() === c.user.email.toLowerCase()) ||
-                              (c.user?.phone && o.customerPhone && o.customerPhone.trim() === c.user.phone.trim())
-                          );
-                          if (custOrders.length === 0) {
-                            return <span className="text-[11px] text-slate-400">No orders yet</span>;
-                          }
-                          const latest = custOrders[0];
-                          const summary = (latest.items || []).map((it: any) => `${it.qty}x ${it.name}`).join(', ');
-                          return (
-                            <div className="max-w-[200px]">
-                              <div className="font-bold text-slate-800 text-[11px]">
-                                {custOrders.length} order{custOrders.length === 1 ? '' : 's'} · ₹{Number(latest.totalAmount || 0).toLocaleString()}
-                              </div>
-                              <div className="text-[10px] text-slate-500 truncate" title={summary}>
-                                {summary}
-                              </div>
-                            </div>
-                          );
-                        })()}
                       </td>
 
                       {/* Last Visit */}

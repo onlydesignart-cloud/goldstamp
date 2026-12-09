@@ -71,13 +71,6 @@ export const ClientNavbar: React.FC = () => {
               <span>Tables</span>
             </Link>
             <Link
-              href="/client/orders"
-              className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>Orders</span>
-            </Link>
-            <Link
               href="/client/qr"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-xs transition active:scale-95"
             >

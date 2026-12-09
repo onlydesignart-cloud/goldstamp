@@ -214,7 +214,7 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ onNavigateToScan, on
                 }
                 activeOpacity={0.85}
               >
-                <Text style={styles.menuActionText}>View Menu &amp; Order</Text>
+                <Text style={styles.menuActionText}>View Digital Menu</Text>
               </TouchableOpacity>
             ) : null}
           </View>
