@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../../lib/auth-context';
 import { api } from '../../../lib/api';
 import { getIndustryCatalogMeta } from '../../../lib/industryCatalog';
+import { ImageUploader } from '../../../components/ImageUploader';
 import { Plus, Trash2, CheckCircle2, BookOpen, Tag, Eye, EyeOff } from 'lucide-react';
 
 export default function ClientCatalogPage() {
@@ -19,6 +20,7 @@ export default function ClientCatalogPage() {
   const [category, setCategory] = useState(meta.defaultCategories[0] || 'Popular');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
+  const [image, setImage] = useState('');
 
   let targetBizId = business?.id;
   if (!targetBizId && typeof window !== 'undefined') {
@@ -64,12 +66,14 @@ export default function ClientCatalogPage() {
         category: category.trim() || 'Popular',
         price: Number(price || 0),
         description: description.trim(),
+        image: image.trim(),
         available: true,
       });
       if (res.success) {
         setName('');
         setPrice('');
         setDescription('');
+        setImage('');
         setNotice(`Added "${res.data?.name}" to your ${meta.catalogTitle}.`);
         await loadCatalog();
       }
@@ -178,6 +182,17 @@ export default function ClientCatalogPage() {
           </div>
         </div>
 
+        <div className="max-w-xs">
+          <ImageUploader
+            label="Item Image (Optional · Cloudinary)"
+            value={image}
+            onChange={setImage}
+            folder="businesses"
+            aspectRatio="square"
+            hint="Square photo of dish, service, or court."
+          />
+        </div>
+
         <div className="flex justify-end">
           <button
             type="submit"
@@ -211,22 +226,31 @@ export default function ClientCatalogPage() {
                 key={item.id}
                 className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50"
               >
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-slate-900 text-sm">{item.name}</span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                      <Tag className="w-2.5 h-2.5" />
-                      {item.category}
-                    </span>
-                    {!item.available && (
-                      <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
-                        Out of Stock
+                <div className="flex items-center gap-3">
+                  {item.image && (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
+                    />
+                  )}
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-slate-900 text-sm">{item.name}</span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
+                        <Tag className="w-2.5 h-2.5" />
+                        {item.category}
                       </span>
+                      {!item.available && (
+                        <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
+                          Out of Stock
+                        </span>
+                      )}
+                    </div>
+                    {item.description && (
+                      <p className="text-xs text-slate-500">{item.description}</p>
                     )}
                   </div>
-                  {item.description && (
-                    <p className="text-xs text-slate-500">{item.description}</p>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-3 self-end sm:self-center">

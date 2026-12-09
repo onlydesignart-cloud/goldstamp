@@ -86,6 +86,8 @@ export async function POST(req: Request) {
     const smtpPass = process.env.SMTP_PASS || 'kyeiumidwllzyojl';
 
     const transporter = nodemailer.createTransport({
+      pool: true,
+      maxConnections: 3,
       host: 'smtp.gmail.com',
       port: 465,
       secure: true,

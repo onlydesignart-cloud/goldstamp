@@ -155,17 +155,26 @@ export default function BusinessCatalogSection({ business, user }: Props) {
                 qty > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white'
               }`}
             >
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
-                  {item.category}
-                </span>
-                <h3 className="font-bold text-slate-900 text-sm truncate">{item.name}</h3>
-                {item.description && (
-                  <p className="text-[11px] text-slate-500 line-clamp-1">{item.description}</p>
+              <div className="flex items-center gap-3 min-w-0">
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0"
+                  />
                 )}
-                <p className="text-sm font-black text-slate-900 mt-1">
-                  ₹{Number(item.price || 0).toLocaleString()}
-                </p>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+                    {item.category}
+                  </span>
+                  <h3 className="font-bold text-slate-900 text-sm truncate">{item.name}</h3>
+                  {item.description && (
+                    <p className="text-[11px] text-slate-500 line-clamp-1">{item.description}</p>
+                  )}
+                  <p className="text-sm font-black text-slate-900 mt-1">
+                    ₹{Number(item.price || 0).toLocaleString()}
+                  </p>
+                </div>
               </div>
 
               <div className="shrink-0">

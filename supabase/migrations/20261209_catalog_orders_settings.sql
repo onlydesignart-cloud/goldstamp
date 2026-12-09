@@ -8,9 +8,12 @@ CREATE TABLE IF NOT EXISTS "BusinessCatalogItem" (
   category TEXT NOT NULL DEFAULT 'Popular',
   price NUMERIC NOT NULL DEFAULT 0,
   description TEXT DEFAULT '',
+  image TEXT DEFAULT '',
   available BOOLEAN NOT NULL DEFAULT TRUE,
   "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE "BusinessCatalogItem" ADD COLUMN IF NOT EXISTS image TEXT DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_catalog_business_id ON "BusinessCatalogItem" ("businessId");
 

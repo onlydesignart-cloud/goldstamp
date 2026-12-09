@@ -515,19 +515,21 @@ export const api = {
         throw new Error('Temporary or disposable email addresses are not permitted. Please provide an active, permanent business or personal email address.');
       }
 
-      // 2. Strict Live Database Check (Database is the sole authority)
+      // 2. Strict Live Database Check (parallel email + phone lookup for speed)
       if (typeof window !== 'undefined') {
         try {
           const supabase = createClient();
-          const { data: dbUsers } = await supabase.from('User').select('id, email').eq('email', email.toLowerCase()).limit(1);
-          if (dbUsers && dbUsers.length > 0) {
+          const [emailRes, phoneRes] = await Promise.all([
+            supabase.from('User').select('id, email').eq('email', email.toLowerCase()).limit(1),
+            cleanPhone
+              ? supabase.from('User').select('id, phone').eq('phone', cleanPhone).limit(1)
+              : Promise.resolve({ data: null }),
+          ]);
+          if (emailRes.data && emailRes.data.length > 0) {
             throw new Error('An account with this email address is already registered. Please sign in to your Merchant Console.');
           }
-          if (cleanPhone) {
-            const { data: dbPhones } = await supabase.from('User').select('id, phone').eq('phone', cleanPhone).limit(1);
-            if (dbPhones && dbPhones.length > 0) {
-              throw new Error('An account with this phone number is already registered. Please sign in or use another number.');
-            }
+          if (phoneRes.data && phoneRes.data.length > 0) {
+            throw new Error('An account with this phone number is already registered. Please sign in or use another number.');
           }
         } catch (dbCheckErr: any) {
           if (dbCheckErr.message?.includes('already registered')) throw dbCheckErr;
@@ -545,23 +547,21 @@ export const api = {
         password: data.password,
       });
 
-      // 5. Dispatch real verification email with 4-digit authentication code
+      // 5. Dispatch verification email in background so UI transitions immediately
       if (typeof window !== 'undefined') {
-        try {
-          await fetch('/api/send-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              email,
-              code: session.otpCode,
-              businessName: data.businessName,
-              name: data.ownerName,
-              type: 'MERCHANT',
-            }),
-          });
-        } catch (err: any) {
+        fetch('/api/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            code: session.otpCode,
+            businessName: data.businessName,
+            name: data.ownerName,
+            type: 'MERCHANT',
+          }),
+        }).catch((err: any) => {
           console.warn('Direct 4-digit OTP dispatch notice:', err);
-        }
+        });
       }
 
       return {
@@ -590,10 +590,53 @@ export const api = {
       // Complete verification in mock store (strictly checks 4-digit code)
       const verified = mockStore.verifyMerchantOtp(sessionId, cleanCode, false);
 
-      // Register into live PostgreSQL DB on Render backend
-      let backendData: any = null;
+      // Direct persistent write into live Supabase PostgreSQL DB (fast path)
       try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
+        const supabase = createClient();
+        let indId = 'ind_default';
+        const { data: existingInd } = await supabase.from('Industry').select('id').limit(1);
+        if (existingInd && existingInd.length > 0) {
+          indId = existingInd[0].id;
+        } else {
+          await supabase.from('Industry').upsert({
+            id: indId,
+            name: verified.business.industry?.name || 'Local Commerce',
+            slug: 'local-commerce',
+            updatedAt: new Date().toISOString(),
+          });
+        }
+
+        await Promise.all([
+          supabase.from('User').upsert({
+            id: verified.user.id,
+            name: verified.user.name,
+            email: verified.user.email.toLowerCase(),
+            phone: verified.user.phone || null,
+            passwordHash: verified.user.password || '$2b$10$defaultHashForVerifiedMerchantPass!',
+            role: 'BUSINESS_OWNER',
+            status: 'ACTIVE',
+            updatedAt: new Date().toISOString(),
+          }),
+          supabase.from('Business').upsert({
+            id: verified.business.id,
+            name: verified.business.name,
+            slug: verified.business.slug,
+            ownerId: verified.user.id,
+            industryId: indId,
+            city: verified.business.city || '',
+            phone: verified.user.phone || null,
+            email: verified.user.email.toLowerCase(),
+            status: 'ACTIVE',
+            updatedAt: new Date().toISOString(),
+          }),
+        ]);
+      } catch (dbErr) {
+        console.warn('Direct Supabase merchant write notice:', dbErr);
+      }
+
+      // Non-blocking background sync to Render backend (never stalls OTP verification)
+      if (typeof window !== 'undefined') {
+        fetch(`${API_BASE_URL}/api/v1/auth/register`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -610,64 +653,12 @@ export const api = {
             industry: verified.business.industry?.name,
             city: verified.business.city,
           }),
-        });
-
-        const json = await res.json();
-        if (res.ok && json.success && json.data) {
-          backendData = json.data;
-          if (backendData.user) mockStore.syncUser(backendData.user);
-          if (backendData.business) mockStore.syncBusiness(backendData.business);
-        }
-      } catch (netErr) {
-        console.warn('Backend merchant sync notice:', netErr);
+        }).catch(() => {});
       }
 
-      // Direct persistent write into live Supabase PostgreSQL DB
-      try {
-        const supabase = createClient();
-        let indId = 'ind_default';
-        const { data: existingInd } = await supabase.from('Industry').select('id').limit(1);
-        if (existingInd && existingInd.length > 0) {
-          indId = existingInd[0].id;
-        } else {
-          await supabase.from('Industry').upsert({
-            id: indId,
-            name: verified.business.industry?.name || 'Local Commerce',
-            slug: 'local-commerce',
-            updatedAt: new Date().toISOString(),
-          });
-        }
-
-        await supabase.from('User').upsert({
-          id: verified.user.id,
-          name: verified.user.name,
-          email: verified.user.email.toLowerCase(),
-          phone: verified.user.phone || null,
-          passwordHash: verified.user.password || '$2b$10$defaultHashForVerifiedMerchantPass!',
-          role: 'BUSINESS_OWNER',
-          status: 'ACTIVE',
-          updatedAt: new Date().toISOString(),
-        });
-
-        await supabase.from('Business').upsert({
-          id: verified.business.id,
-          name: verified.business.name,
-          slug: verified.business.slug,
-          ownerId: verified.user.id,
-          industryId: indId,
-          city: verified.business.city || '',
-          phone: verified.user.phone || null,
-          email: verified.user.email.toLowerCase(),
-          status: 'ACTIVE',
-          updatedAt: new Date().toISOString(),
-        });
-      } catch (dbErr) {
-        console.warn('Direct Supabase merchant write notice:', dbErr);
-      }
-
-      const activeUser = backendData?.user || verified.user;
-      const activeBusiness = backendData?.business || verified.business;
-      const token = backendData?.accessToken || verified.token;
+      const activeUser = verified.user;
+      const activeBusiness = verified.business;
+      const token = verified.token;
 
       if (typeof window !== 'undefined') {
         localStorage.setItem('goldstamp_merchant_token', token);
@@ -753,22 +744,20 @@ export const api = {
         password: data.password,
       });
 
-      // 5. Attempt to dispatch 4-digit OTP email
+      // 5. Dispatch 4-digit OTP email non-blocking so UI transitions immediately
       if (typeof window !== 'undefined') {
-        try {
-          await fetch('/api/send-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              email,
-              code: session.otpCode,
-              name: data.name,
-              type: 'CUSTOMER',
-            }),
-          });
-        } catch (err: any) {
+        fetch('/api/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            code: session.otpCode,
+            name: data.name,
+            type: 'CUSTOMER',
+          }),
+        }).catch((err: any) => {
           console.warn('Direct 4-digit customer OTP dispatch notice:', err);
-        }
+        });
       }
 
       // Generate cryptographically signed verification challenge proof to prevent bypass attacks
@@ -824,37 +813,7 @@ export const api = {
       // Verify OTP code in store (strictly checks 4-digit code)
       const verified = mockStore.verifyCustomerOtp(sessionId, cleanCode, false);
 
-      // Register directly in live PostgreSQL DB via Render Backend
-      let backendData: any = null;
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Verification-Proof': securityProof?.proof || 'VERIFIED_CLIENT_OTP',
-            'X-Client-Nonce': securityProof?.nonce || `${Date.now()}`,
-            'X-Timestamp': (securityProof?.timestamp || Date.now()).toString(),
-            'X-Verification-Source': 'GMAIL_OTP_SECURE',
-          },
-          body: JSON.stringify({
-            name: verified.user.name,
-            email: verified.user.email,
-            phone: verified.user.phone,
-            password: verified.user.password,
-            role: 'CUSTOMER',
-          }),
-        });
-
-        const json = await res.json();
-        if (res.ok && json.success && json.data) {
-          backendData = json.data;
-          if (backendData.user) mockStore.syncUser(backendData.user);
-        }
-      } catch (netErr) {
-        console.warn('Backend customer sync note:', netErr);
-      }
-
-      // Direct persistent write into live Supabase PostgreSQL DB
+      // Direct persistent write into live Supabase PostgreSQL DB (fast path)
       try {
         const supabase = createClient();
         await supabase.from('User').upsert({
@@ -871,8 +830,29 @@ export const api = {
         console.warn('Direct Supabase customer write notice:', dbErr);
       }
 
-      const activeUser = backendData?.user || verified.user;
-      const token = backendData?.accessToken || verified.token;
+      // Non-blocking background sync to Render backend
+      if (typeof window !== 'undefined') {
+        fetch(`${API_BASE_URL}/api/v1/auth/register`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Verification-Proof': securityProof?.proof || 'VERIFIED_CLIENT_OTP',
+            'X-Client-Nonce': securityProof?.nonce || `${Date.now()}`,
+            'X-Timestamp': (securityProof?.timestamp || Date.now()).toString(),
+            'X-Verification-Source': 'GMAIL_OTP_SECURE',
+          },
+          body: JSON.stringify({
+            name: verified.user.name,
+            email: verified.user.email,
+            phone: verified.user.phone,
+            password: verified.user.password,
+            role: 'CUSTOMER',
+          }),
+        }).catch(() => {});
+      }
+
+      const activeUser = verified.user;
+      const token = verified.token;
 
       if (typeof window !== 'undefined') {
         localStorage.setItem('goldstamp_customer_token', token);
@@ -3502,6 +3482,7 @@ export const api = {
     category: string;
     price: number;
     description?: string;
+    image?: string;
     available?: boolean;
   }): Promise<ApiResponse<any>> => {
     if (typeof window !== 'undefined') {
