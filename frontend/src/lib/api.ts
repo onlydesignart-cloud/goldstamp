@@ -1657,6 +1657,8 @@ export const api = {
       rewardType: 'FREE_PRODUCT' | 'DISCOUNT' | 'DISCOUNT_PERCENTAGE' | string;
       rewardTitle: string;
       bannerImage?: string;
+      startDate?: string;
+      endDate?: string | null;
     }
   ): Promise<ApiResponse<any>> => {
     return asyncWrap(async () => {
@@ -1664,6 +1666,8 @@ export const api = {
       const cleanReward = (data.rewardTitle || '').trim() || 'Free Loyalty Reward';
       const validRewardType =
         String(data.rewardType || '').includes('DISCOUNT') ? 'DISCOUNT_PERCENTAGE' : 'FREE_PRODUCT';
+      const startIso = data.startDate ? new Date(data.startDate).toISOString() : new Date().toISOString();
+      const endIso = data.endDate ? new Date(`${data.endDate}T23:59:59`).toISOString() : null;
       const programName = `${targetNum} Visits Loyalty Card`;
       const desc = `Collect 1 stamp per visit. Complete ${targetNum} visits to unlock: ${cleanReward}`;
 
@@ -1690,6 +1694,8 @@ export const api = {
                 name: programName,
                 description: desc,
                 bannerImage: data.bannerImage || null,
+                startDate: startIso,
+                endDate: endIso,
                 status: 'ACTIVE',
                 updatedAt: new Date().toISOString(),
               })
@@ -1753,7 +1759,7 @@ export const api = {
               if (rwInsErr) console.warn('Reward insert error:', rwInsErr);
             }
 
-            return { id: campId, targetStamps: targetNum, rewardTitle: cleanReward, rewardType: validRewardType, bannerImage: data.bannerImage };
+            return { id: campId, targetStamps: targetNum, rewardTitle: cleanReward, rewardType: validRewardType, bannerImage: data.bannerImage, startDate: startIso, endDate: endIso };
           }
         } catch (err) {
           console.warn('Supabase saveBusinessRewardSetup note:', err);
@@ -1765,6 +1771,8 @@ export const api = {
         name: programName,
         description: desc,
         bannerImage: data.bannerImage,
+        startDate: startIso,
+        endDate: endIso,
         type: 'STAMP',
         conditionType: 'STAMP_COUNT',
         conditionValue: targetNum,

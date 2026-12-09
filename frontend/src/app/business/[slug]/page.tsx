@@ -336,6 +336,21 @@ export default function BusinessProfilePage() {
             <p className="text-xs text-slate-600 mt-0.5">
               Collect {campaignTargetStamps} digital stamps at {business.name} to unlock this reward.
             </p>
+            {(activeCampaign?.startDate || activeCampaign?.endDate) && (
+              <p className="text-[11px] font-semibold text-amber-800 mt-1.5 flex items-center gap-1.5 flex-wrap">
+                <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>
+                  Offer Valid:{' '}
+                  {activeCampaign?.startDate
+                    ? new Date(activeCampaign.startDate).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Today'}{' '}
+                  –{' '}
+                  {activeCampaign?.endDate
+                    ? new Date(activeCampaign.endDate).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Ongoing'}
+                </span>
+              </p>
+            )}
           </div>
         </div>
 

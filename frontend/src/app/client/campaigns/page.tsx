@@ -28,6 +28,8 @@ export default function ClientLoyaltyRewardPage() {
   const [rewardTypeInput, setRewardTypeInput] = useState<string>('Free Item');
   const [rewardTitle, setRewardTitle] = useState<string>('');
   const [bannerImage, setBannerImage] = useState<string>('');
+  const [startDate, setStartDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState<string>('');
 
   const resolveBizId = () => {
     let targetBizId = business?.id;
@@ -64,6 +66,12 @@ export default function ClientLoyaltyRewardPage() {
           );
           setRewardTitle(primary.rewardTitle || reward?.title || rule?.rewardValue || '');
           setBannerImage(primary.bannerImage || '');
+          if (primary.startDate) {
+            setStartDate(new Date(primary.startDate).toISOString().split('T')[0]);
+          }
+          if (primary.endDate) {
+            setEndDate(new Date(primary.endDate).toISOString().split('T')[0]);
+          }
         }
       } catch (err) {
         console.error('Failed to load reward setup:', err);
@@ -95,6 +103,11 @@ export default function ClientLoyaltyRewardPage() {
         ? 'DISCOUNT_PERCENTAGE'
         : 'FREE_PRODUCT';
 
+    if (endDate && startDate && endDate < startDate) {
+      setError('End Date cannot be earlier than Start Date.');
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await (api as any).saveBusinessRewardSetup(targetBizId, {
@@ -103,6 +116,8 @@ export default function ClientLoyaltyRewardPage() {
         rewardType: derivedRewardType,
         rewardTitle: rewardTitle.trim(),
         bannerImage: bannerImage || undefined,
+        startDate: startDate || undefined,
+        endDate: endDate || null,
       });
 
       if (res.success) {
@@ -238,6 +253,33 @@ export default function ClientLoyaltyRewardPage() {
             />
           </div>
 
+          {/* 3.5 Offer Validity Time Period */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-900 block">
+                Offer Start Date
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs font-semibold text-slate-900 transition"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-900 block">
+                Offer End Date <span className="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input
+                type="date"
+                value={endDate}
+                min={startDate || undefined}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-amber-500 focus:outline-none text-xs font-semibold text-slate-900 transition"
+              />
+            </div>
+          </div>
+
           {/* 4. Optional Cover Banner */}
           <div>
             <ImageUploader
@@ -299,6 +341,9 @@ export default function ClientLoyaltyRewardPage() {
                 </div>
                 <div className="text-sm font-bold text-slate-900 mt-0.5">
                   {rewardTitle || 'Enter reward above...'}
+                </div>
+                <div className="text-[11px] text-amber-800 mt-1 font-medium">
+                  Valid: {startDate || 'Today'} – {endDate || 'Ongoing'}
                 </div>
               </div>
 
