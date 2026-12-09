@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import { StampCard } from '../../../components/StampCard';
+import BusinessCatalogSection from '../../../components/BusinessCatalogSection';
 import {
   MapPin,
   Phone,
@@ -378,6 +379,9 @@ export default function BusinessProfilePage() {
           />
         </div>
       </section>
+
+      {/* Industry-Specific Digital Menu / Services & Quick Order */}
+      <BusinessCatalogSection business={business} user={user} />
 
       {/* Branches if available */}
       {business.branches && business.branches.length > 0 && (

@@ -3469,4 +3469,268 @@ export const api = {
   markAllNotificationsRead: async (): Promise<ApiResponse<any>> => {
     return asyncWrap(() => ({ success: true }));
   },
+
+  // --- Industry Catalog / Menu & Live Orders (1-QR Ordering + Loyalty) ---
+  getBusinessCatalog: async (businessId: string): Promise<ApiResponse<any[]>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch(`/api/catalog-orders?businessId=${encodeURIComponent(businessId)}&scope=catalog`, {
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && Array.isArray(json.data?.catalog)) {
+            if (json.data.catalog.length > 0) {
+              localStorage.setItem(`gs_catalog_${businessId}`, JSON.stringify(json.data.catalog));
+              return { success: true, data: json.data.catalog };
+            }
+          }
+        }
+      } catch {}
+      try {
+        const cached = localStorage.getItem(`gs_catalog_${businessId}`);
+        if (cached) return { success: true, data: JSON.parse(cached) };
+      } catch {}
+    }
+    return { success: true, data: [] };
+  },
+
+  saveCatalogItem: async (payload: {
+    businessId: string;
+    id?: string;
+    name: string;
+    category: string;
+    price: number;
+    description?: string;
+    available?: boolean;
+  }): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/catalog-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'SAVE_CATALOG_ITEM', ...payload }),
+        });
+        const json = await res.json();
+        if (json?.success && json.data) {
+          const cached: any[] = JSON.parse(localStorage.getItem(`gs_catalog_${payload.businessId}`) || '[]');
+          const idx = cached.findIndex((c) => c.id === json.data.id);
+          if (idx >= 0) cached[idx] = json.data;
+          else cached.unshift(json.data);
+          localStorage.setItem(`gs_catalog_${payload.businessId}`, JSON.stringify(cached));
+          return { success: true, data: json.data };
+        }
+      } catch {}
+    }
+    return { success: false, error: { code: 'CATALOG_ERROR', message: 'Failed to save item' } };
+  },
+
+  deleteCatalogItem: async (businessId: string, id: string): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        await fetch('/api/catalog-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'DELETE_CATALOG_ITEM', businessId, id }),
+        });
+        const cached: any[] = JSON.parse(localStorage.getItem(`gs_catalog_${businessId}`) || '[]');
+        localStorage.setItem(
+          `gs_catalog_${businessId}`,
+          JSON.stringify(cached.filter((c) => c.id !== id))
+        );
+        return { success: true };
+      } catch {}
+    }
+    return { success: false, error: { code: 'CATALOG_ERROR', message: 'Failed to delete item' } };
+  },
+
+  getBusinessOrders: async (businessId: string): Promise<ApiResponse<any[]>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch(`/api/catalog-orders?businessId=${encodeURIComponent(businessId)}&scope=orders`, {
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && Array.isArray(json.data?.orders)) {
+            if (json.data.orders.length > 0) {
+              localStorage.setItem(`gs_orders_${businessId}`, JSON.stringify(json.data.orders));
+              return { success: true, data: json.data.orders };
+            }
+          }
+        }
+      } catch {}
+      try {
+        const cached = localStorage.getItem(`gs_orders_${businessId}`);
+        if (cached) return { success: true, data: JSON.parse(cached) };
+      } catch {}
+    }
+    return { success: true, data: [] };
+  },
+
+  createBusinessOrder: async (payload: {
+    businessId: string;
+    userId?: string | null;
+    customerName: string;
+    customerEmail?: string;
+    customerPhone: string;
+    locationNote?: string;
+    items: { itemId: string; name: string; price: number; qty: number }[];
+  }): Promise<ApiResponse<any>> => {
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/catalog-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'CREATE_ORDER', ...payload }),
+        });
+        const json = await res.json();
+        if (json?.success && json.data) {
+          const cached: any[] = JSON.parse(localStorage.getItem(`gs_orders_${payload.businessId}`) || '[]');
+          cached.unshift(json.data);
+          localStorage.setItem(`gs_orders_${payload.businessId}`, JSON.stringify(cached));
+          return { success: true, data: json.data };
+        }
+        return { success: false, error: { code: 'ORDER_ERROR', message: json?.error || 'Could not place order' } };
+      } catch (err: any) {
+        return { success: false, error: { code: 'ORDER_ERROR', message: err?.message || 'Failed to place order' } };
+      }
+    }
+    return { success: false, error: { code: 'ORDER_ERROR', message: 'Client environment required' } };
+  },
+
+  updateBusinessOrderStatus: async (
+    businessId: string,
+    order: any,
+    status: 'PENDING' | 'PREPARING' | 'COMPLETED' | 'CANCELLED',
+    awardStamp: boolean = false
+  ): Promise<ApiResponse<any>> => {
+    let stampMessage = '';
+    let stampAwarded = Boolean(order?.stampAwarded);
+
+    if (typeof window !== 'undefined' && status === 'COMPLETED' && awardStamp && !order?.stampAwarded) {
+      try {
+        const supabase = createClient();
+        // Find customer user by userId, email, or phone
+        let targetUserId: string | null = order?.userId || null;
+        if (!targetUserId && order?.customerEmail) {
+          const { data: uByEmail } = await supabase
+            .from('User')
+            .select('id')
+            .eq('email', String(order.customerEmail).toLowerCase())
+            .maybeSingle();
+          if (uByEmail?.id) targetUserId = uByEmail.id;
+        }
+        if (!targetUserId && order?.customerPhone) {
+          const { data: uByPhone } = await supabase
+            .from('User')
+            .select('id')
+            .eq('phone', String(order.customerPhone).trim())
+            .maybeSingle();
+          if (uByPhone?.id) targetUserId = uByPhone.id;
+        }
+
+        if (targetUserId) {
+          // Check 1-stamp-per-day lock if enabled on business
+          const { data: bizRow } = await supabase
+            .from('Business')
+            .select('id, oneStampPerDay')
+            .eq('id', businessId)
+            .maybeSingle();
+
+          const onePerDay = Boolean(bizRow?.oneStampPerDay);
+          let blockedByDailyLock = false;
+
+          if (onePerDay) {
+            const todayStart = new Date();
+            todayStart.setHours(0, 0, 0, 0);
+            const { data: todayVisits } = await supabase
+              .from('Visit')
+              .select('id')
+              .eq('businessId', businessId)
+              .eq('userId', targetUserId)
+              .gte('createdAt', todayStart.toISOString())
+              .limit(1);
+            if (todayVisits && todayVisits.length > 0) {
+              blockedByDailyLock = true;
+              stampMessage = 'Order completed. Daily 1-stamp lock already used today.';
+            }
+          }
+
+          if (!blockedByDailyLock) {
+            const { data: cb } = await supabase
+              .from('CustomerBusiness')
+              .select('*')
+              .eq('businessId', businessId)
+              .eq('userId', targetUserId)
+              .maybeSingle();
+
+            if (cb) {
+              await supabase
+                .from('CustomerBusiness')
+                .update({
+                  currentStamps: (cb.currentStamps || 0) + 1,
+                  visitsCount: (cb.visitsCount || 0) + 1,
+                  lastVisitAt: new Date().toISOString(),
+                })
+                .eq('id', cb.id);
+            } else {
+              await supabase.from('CustomerBusiness').insert({
+                id: `cb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                userId: targetUserId,
+                businessId,
+                currentStamps: 1,
+                visitsCount: 1,
+                pointsBalance: 0,
+                lastVisitAt: new Date().toISOString(),
+                createdAt: new Date().toISOString(),
+              });
+            }
+
+            await supabase.from('Visit').insert({
+              id: `vis_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              userId: targetUserId,
+              businessId,
+              stampsAwarded: 1,
+              deviceInfo: 'Order Completion Auto-Stamp',
+              createdAt: new Date().toISOString(),
+            });
+
+            stampAwarded = true;
+            stampMessage = 'Order completed & +1 digital stamp credited!';
+          }
+        } else {
+          stampMessage = 'Order completed (customer not yet registered on app for stamp credit).';
+        }
+      } catch {
+        stampMessage = 'Order completed.';
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const res = await fetch('/api/catalog-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'UPDATE_ORDER_STATUS',
+            businessId,
+            orderId: order.id,
+            status,
+            stampAwarded,
+          }),
+        });
+        const json = await res.json();
+        const cached: any[] = JSON.parse(localStorage.getItem(`gs_orders_${businessId}`) || '[]');
+        const idx = cached.findIndex((o) => o.id === order.id);
+        if (idx >= 0) {
+          cached[idx] = { ...cached[idx], status, stampAwarded };
+          localStorage.setItem(`gs_orders_${businessId}`, JSON.stringify(cached));
+        }
+        return { success: true, data: json?.data || { ...order, status, stampAwarded }, message: stampMessage };
+      } catch {}
+    }
+
+    return { success: false, error: { code: 'ORDER_ERROR', message: 'Failed to update order status' } };
+  },
 };
