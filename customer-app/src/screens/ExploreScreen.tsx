@@ -8,6 +8,7 @@ import {
   TextInput,
   StatusBar,
   Image,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Shadows } from '../theme/colors';
@@ -216,6 +217,26 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({ onJoinSuccess }) =
                         ) : null}
                       </View>
                     </View>
+
+                    <TouchableOpacity
+                      style={{
+                        marginTop: 10,
+                        backgroundColor: '#FFFBEB',
+                        borderWidth: 1,
+                        borderColor: '#FDE68A',
+                        paddingVertical: 9,
+                        borderRadius: 10,
+                        alignItems: 'center',
+                      }}
+                      activeOpacity={0.85}
+                      onPress={() =>
+                        Linking.openURL(`https://goldstamp.vercel.app/business/${venue.slug}`)
+                      }
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#B45309' }}>
+                        View Menu &amp; Order
+                      </Text>
+                    </TouchableOpacity>
                   </View>
                 ) : (
                   <View style={styles.noOfferBox}>

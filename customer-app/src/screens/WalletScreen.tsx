@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   StatusBar,
   Image,
+  Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Shadows } from '../theme/colors';
@@ -203,6 +204,19 @@ export const WalletScreen: React.FC<WalletScreenProps> = ({ onNavigateToScan, on
             >
               <Text style={styles.scanActionBtnText}>Scan Counter QR</Text>
             </TouchableOpacity>
+
+            {/* Web Menu & Quick Order */}
+            {activeCard.businessSlug ? (
+              <TouchableOpacity
+                style={styles.menuActionBtn}
+                onPress={() =>
+                  Linking.openURL(`https://goldstamp.vercel.app/business/${activeCard.businessSlug}`)
+                }
+                activeOpacity={0.85}
+              >
+                <Text style={styles.menuActionText}>View Menu &amp; Order</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         ) : (
           /* EMPTY WALLET STATE */
@@ -494,6 +508,19 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 0.3,
+  },
+  menuActionBtn: {
+    backgroundColor: '#FFFBEB',
+    borderTopWidth: 1,
+    borderTopColor: '#FDE68A',
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuActionText: {
+    color: '#B45309',
+    fontSize: 12,
+    fontWeight: '700',
   },
   emptyContainer: {
     backgroundColor: '#FFFFFF',
