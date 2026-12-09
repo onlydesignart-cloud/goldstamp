@@ -345,7 +345,14 @@ export default function StandaloneTableMenuPage() {
                               />
                             )}
                             <div className="min-w-0">
-                              <h3 className="font-bold text-slate-950 text-sm truncate">{item.name}</h3>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="font-bold text-slate-950 text-sm truncate">{item.name}</h3>
+                                {item.badge && (
+                                  <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black uppercase tracking-wider shrink-0">
+                                    ★ {item.badge}
+                                  </span>
+                                )}
+                              </div>
                               {item.description && (
                                 <p className="text-[11px] text-slate-500 line-clamp-1">{item.description}</p>
                               )}

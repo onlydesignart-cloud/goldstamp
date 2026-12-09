@@ -172,9 +172,16 @@ export default function BusinessCatalogSection({ business, user }: Props) {
                   />
                 )}
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
-                    {item.category}
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+                      {item.category}
+                    </span>
+                    {item.badge && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[9px] font-black uppercase">
+                        ★ {item.badge}
+                      </span>
+                    )}
+                  </div>
                   <h3 className="font-bold text-slate-900 text-sm truncate">{item.name}</h3>
                   {item.description && (
                     <p className="text-[11px] text-slate-500 line-clamp-1">{item.description}</p>

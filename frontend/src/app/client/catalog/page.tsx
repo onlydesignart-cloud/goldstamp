@@ -20,6 +20,7 @@ export default function ClientCatalogPage() {
   const [category, setCategory] = useState(meta.defaultCategories[0] || 'Popular');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
+  const [badge, setBadge] = useState('');
   const [image, setImage] = useState('');
 
   let targetBizId = business?.id;
@@ -67,12 +68,14 @@ export default function ClientCatalogPage() {
         price: Number(price || 0),
         description: description.trim(),
         image: image.trim(),
+        badge: badge.trim(),
         available: true,
       });
       if (res.success) {
         setName('');
         setPrice('');
         setDescription('');
+        setBadge('');
         setImage('');
         setNotice(`Added "${res.data?.name}" to your ${meta.catalogTitle}.`);
         await loadCatalog();
@@ -180,6 +183,25 @@ export default function ClientCatalogPage() {
               className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
             />
           </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-600 mb-1">Highlight Tag (Optional)</label>
+            <input
+              type="text"
+              list="badge-suggestions"
+              value={badge}
+              onChange={(e) => setBadge(e.target.value)}
+              placeholder="e.g. Bestseller, Chef's Special"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            />
+            <datalist id="badge-suggestions">
+              <option value="Bestseller" />
+              <option value="Must Try" />
+              <option value="Chef's Special" />
+              <option value="New" />
+              <option value="Most Popular" />
+            </datalist>
+          </div>
         </div>
 
         <div className="max-w-xs">
@@ -251,6 +273,11 @@ export default function ClientCatalogPage() {
                           <div className="space-y-0.5">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-bold text-slate-900 text-sm">{item.name}</span>
+                              {item.badge && (
+                                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black uppercase tracking-wider">
+                                  ★ {item.badge}
+                                </span>
+                              )}
                               {!item.available && (
                                 <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">
                                   Out of Stock

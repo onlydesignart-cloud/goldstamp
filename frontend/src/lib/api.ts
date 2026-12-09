@@ -3570,6 +3570,7 @@ export const api = {
     price: number;
     description?: string;
     image?: string;
+    badge?: string;
     available?: boolean;
   }): Promise<ApiResponse<any>> => {
     if (typeof window !== 'undefined') {

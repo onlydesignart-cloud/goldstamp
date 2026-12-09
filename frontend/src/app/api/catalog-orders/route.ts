@@ -9,6 +9,7 @@ export interface CatalogItem {
   price: number;
   description?: string;
   image?: string;
+  badge?: string;
   available: boolean;
   createdAt: string;
 }
@@ -91,7 +92,7 @@ export async function POST(req: Request) {
     const { action } = body;
 
     if (action === 'SAVE_CATALOG_ITEM') {
-      const { businessId, id, name, category, price, description, image, available = true } = body;
+      const { businessId, id, name, category, price, description, image, badge, available = true } = body;
       if (!businessId || !name) {
         return NextResponse.json({ success: false, error: 'businessId and name are required' }, { status: 400 });
       }
@@ -104,6 +105,7 @@ export async function POST(req: Request) {
         price: Number(price || 0),
         description: description ? String(description).trim() : '',
         image: image ? String(image).trim() : '',
+        badge: badge ? String(badge).trim() : '',
         available: Boolean(available),
         createdAt: new Date().toISOString(),
       };
