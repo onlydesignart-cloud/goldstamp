@@ -16,6 +16,8 @@ interface StampCardProps {
   totalVisits?: number;
   totalPoints?: number;
   lastVisitAt?: string | Date | null;
+  startDate?: string | Date | null;
+  endDate?: string | Date | null;
   onRedeem?: () => void;
   hasUnlockedReward?: boolean;
   compact?: boolean;
@@ -34,6 +36,8 @@ export const StampCard: React.FC<StampCardProps> = ({
   totalVisits = 0,
   totalPoints = 0,
   lastVisitAt,
+  startDate,
+  endDate,
   onRedeem,
   hasUnlockedReward,
   compact = false,
@@ -127,6 +131,22 @@ export const StampCard: React.FC<StampCardProps> = ({
             )}
           </div>
         </div>
+
+        {(startDate || endDate) && (
+          <div className="mt-2 text-[10px] text-slate-400 flex items-center gap-1.5">
+            <Clock className="w-3 h-3 text-amber-400 shrink-0" />
+            <span>
+              Valid:{' '}
+              {startDate
+                ? new Date(startDate).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+                : 'Today'}{' '}
+              –{' '}
+              {endDate
+                ? new Date(endDate).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+                : 'Ongoing'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Visual Digital Stamp Slots Grid */}

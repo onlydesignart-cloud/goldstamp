@@ -490,6 +490,8 @@ export default function BusinessProfilePage() {
             totalVisits={membership?.totalVisits || 0}
             totalPoints={membership?.totalPoints || 0}
             lastVisitAt={membership?.lastVisitAt}
+            startDate={activeCampaign?.startDate}
+            endDate={activeCampaign?.endDate}
           />
         </div>
       </section>

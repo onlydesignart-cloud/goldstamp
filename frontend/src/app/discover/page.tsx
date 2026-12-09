@@ -235,6 +235,18 @@ export default function DiscoverPage() {
                         <div className="text-[10px] font-semibold text-amber-800 truncate mt-0.5">
                           {activeCampaign?.name || 'Milestone Pass'}
                         </div>
+                        {(activeCampaign?.startDate || activeCampaign?.endDate) && (
+                          <div className="text-[10px] text-amber-700/90 truncate mt-0.5">
+                            Valid:{' '}
+                            {activeCampaign?.startDate
+                              ? new Date(activeCampaign.startDate).toLocaleDateString([], { day: 'numeric', month: 'short' })
+                              : 'Now'}{' '}
+                            –{' '}
+                            {activeCampaign?.endDate
+                              ? new Date(activeCampaign.endDate).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+                              : 'Ongoing'}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

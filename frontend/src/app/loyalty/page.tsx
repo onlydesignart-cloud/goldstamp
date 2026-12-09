@@ -121,6 +121,8 @@ export default function LoyaltyPage() {
               totalVisits={prog.totalVisits || 0}
               totalPoints={prog.totalPoints || 0}
               lastVisitAt={prog.lastVisitAt}
+              startDate={prog.activeCampaign?.startDate || prog.campaign?.startDate}
+              endDate={prog.activeCampaign?.endDate || prog.campaign?.endDate}
               onRedeem={async () => {
                 try {
                   const res = await api.claimReward(
